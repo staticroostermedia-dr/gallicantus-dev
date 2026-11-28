@@ -570,34 +570,16 @@
       if (step === 1) {
         let offset = 0;
         const blocks = [];
-        const vnums = [];
         for (const passage of built.passages) {
           const vm = String(passage.ref || "").match(/:(\d+[a-z]?)$/);
           const vnum = vm ? vm[1] : "";
-          vnums.push(vnum);
           blocks.push(tapTokens(passage.tokens, offset, vnum));
           offset += passage.tokens.length;
         }
-        const enLines = built.rereadEnglish || [];
-        const enBlock = enLines.length
-          ? el(
-              "div",
-              { class: "verse-en" },
-              ...enLines.map((line, i) =>
-                el(
-                  "p",
-                  null,
-                  enLines.length === vnums.length && vnums[i] ? el("span", { class: "vn" }, vnums[i]) : null,
-                  line,
-                ),
-              ),
-            )
-          : null;
         return section({
           children: [
             ...blocks,
             glossCard(built.passages.map((p) => p.tokens)),
-            enBlock,
             built.rules && built.rules.length
               ? el(
                   "div",
