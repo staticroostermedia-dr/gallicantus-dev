@@ -206,7 +206,7 @@
       const les = builtLesson();
       if (progress.view === "eimi") return data.eimiSteps;
       if (les && les.kind === "review" && les.steps) return les.steps;
-      return 2;
+      return 1;
     }
 
     function quizKeys() {
@@ -618,52 +618,27 @@
 
     function johnBody() {
       const built = builtLesson();
-      const lesson = lessonState();
-      const step = lesson.step;
-      if (step === 1) {
-        let offset = 0;
-        const blocks = [];
-        for (const passage of built.passages) {
-          const vm = String(passage.ref || "").match(/:(\d+[a-z]?)$/);
-          const vnum = vm ? vm[1] : "";
-          blocks.push(tapTokens(passage.tokens, offset, vnum));
-          offset += passage.tokens.length;
-        }
-        return section({
-          children: [
-            ...blocks,
-            glossCard(built.passages.map((p) => p.tokens)),
-            built.rules && built.rules.length
-              ? el(
-                  "div",
-                  { class: "obs-box" },
-                  h2("Observations"),
-                  el("ol", { class: "obs-list" }, ...built.rules.map((r) => el("li", null, r.rule))),
-                )
-              : null,
-          ],
-        });
+      let offset = 0;
+      const blocks = [];
+      for (const passage of built.passages) {
+        const vm = String(passage.ref || "").match(/:(\d+[a-z]?)$/);
+        const vnum = vm ? vm[1] : "";
+        blocks.push(tapTokens(passage.tokens, offset, vnum));
+        offset += passage.tokens.length;
       }
       return section({
-        heading: "Read it again",
         children: [
-          text(`${built.verses}, without the glosses.`),
-          ...(built.rereadGreek || []).map((line) => text(line)),
-          !lesson.revealed ? button({ label: "Show the English", variant: "primary", onClick: reveal }) : null,
-          lesson.revealed
-            ? [
-                ...(built.rereadEnglish || []).map((line) => text(line)),
-                progress.lessonId === "1"
-                  ? callout(
-                      "The Word who was",
-                      "John does not start with a teaching about the verb ἦν. He starts with the Word, who already was, who was with God, and who was God. Verse 2 says it again, slowly: this same one was in the beginning with God.",
-                    )
-                  : built.lookCallout
-                    ? callout(built.lookCallout.lead, built.lookCallout.body)
-                    : null,
-              ]
+          ...blocks,
+          glossCard(built.passages.map((p) => p.tokens)),
+          built.rules && built.rules.length
+            ? el(
+                "div",
+                { class: "obs-box" },
+                h2("Observations"),
+                el("ol", { class: "obs-list" }, ...built.rules.map((r) => el("li", null, r.rule))),
+              )
             : null,
-        ].flat(),
+        ],
       });
     }
 
