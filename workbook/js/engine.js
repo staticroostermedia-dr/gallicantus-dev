@@ -329,12 +329,10 @@
   }
 
   function sectionLabel(step) {
-    if (step === 1) return "Read";
-    if (step === 2) return "Pattern";
-    if (step === 3) return "Why?";
-    if (step === 4 || step === 5) return "English";
-    if (step === 6 || step === 7) return "Write";
-    return "Look again";
+    if (step === 1) return "Study";
+    if (step === 2 || step === 3) return "Greek → English";
+    if (step === 4 || step === 5) return "English → Greek";
+    return "Reread";
   }
 
   function eimiSectionLabel(step) {

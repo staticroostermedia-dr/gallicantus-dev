@@ -225,10 +225,10 @@
       if (progress.view === "eimi") return step === 4 ? "s0" : null;
       const les = builtLesson();
       if (les && les.quizAtStep) return les.quizAtStep[String(step)] || null;
-      if (step === 4) return "c0";
-      if (step === 5) return "c1";
-      if (step === 6) return "w0";
-      if (step === 7) return "w1";
+      if (step === 2) return "c0";
+      if (step === 3) return "c1";
+      if (step === 4) return "w0";
+      if (step === 5) return "w1";
       return null;
     }
 
@@ -393,6 +393,33 @@
       return el("p", { class: "passage-flow" }, ...nodes);
     }
 
+    const GREEK_TR = {
+      α: "a", β: "b", γ: "g", δ: "d", ε: "e", ζ: "z", η: "ē", θ: "th",
+      ι: "i", κ: "k", λ: "l", μ: "m", ν: "n", ξ: "x", ο: "o", π: "p",
+      ρ: "r", σ: "s", ς: "s", τ: "t", υ: "u", φ: "ph", χ: "ch", ψ: "ps", ω: "ō",
+    };
+
+    function translitGreek(word) {
+      if (!word) return "";
+      const out = [];
+      for (const ch of String(word).normalize("NFD")) {
+        if (/\p{Mn}/u.test(ch)) {
+          if (ch === "\u0314" && out.length) {
+            const last = out[out.length - 1];
+            if (last === "r" || last === "R") out[out.length - 1] = last + "h";
+            else out[out.length - 1] = last === last.toLowerCase() ? "h" + last : "H" + last.toLowerCase();
+          }
+          continue;
+        }
+        const lo = ch.toLowerCase();
+        if (GREEK_TR[lo]) {
+          const t = GREEK_TR[lo];
+          out.push(ch !== lo ? t[0].toUpperCase() + t.slice(1) : t);
+        }
+      }
+      return out.join("");
+    }
+
     function glossCard(groups) {
       if (opened === null) return null;
       let cursor = 0;
@@ -406,13 +433,19 @@
       }
       if (!token) return null;
       const info = E.enrich(token, data.glossParse);
+      const tr = translitGreek(info.word);
       return el(
         "div",
         { class: "gloss" },
         el(
           "div",
           null,
-          el("div", { class: "word" }, info.word),
+          el(
+            "div",
+            { class: "word-row" },
+            el("span", { class: "word" }, info.word),
+            tr ? el("span", { class: "tr" }, tr) : null,
+          ),
           el("div", { class: "meaning" }, info.meaning),
           el("div", { class: "meta" }, `lemma: ${info.lemma}${info.parse ? ` · ${info.parse}` : ""}`),
         ),
@@ -537,16 +570,34 @@
       if (step === 1) {
         let offset = 0;
         const blocks = [];
+        const vnums = [];
         for (const passage of built.passages) {
           const vm = String(passage.ref || "").match(/:(\d+[a-z]?)$/);
           const vnum = vm ? vm[1] : "";
+          vnums.push(vnum);
           blocks.push(tapTokens(passage.tokens, offset, vnum));
           offset += passage.tokens.length;
         }
+        const enLines = built.rereadEnglish || [];
+        const enBlock = enLines.length
+          ? el(
+              "div",
+              { class: "verse-en" },
+              ...enLines.map((line, i) =>
+                el(
+                  "p",
+                  null,
+                  enLines.length === vnums.length && vnums[i] ? el("span", { class: "vn" }, vnums[i]) : null,
+                  line,
+                ),
+              ),
+            )
+          : null;
         return section({
           children: [
             ...blocks,
             glossCard(built.passages.map((p) => p.tokens)),
+            enBlock,
             built.rules && built.rules.length
               ? el(
                   "div",
@@ -558,25 +609,10 @@
           ],
         });
       }
-      if (step === 2) {
-        return section({
-          heading: built.patternHeading,
-          children: [text(built.patternText), table(["Greek", "What it is doing"], built.patternRows)],
-        });
-      }
-      if (step === 3) {
-        return section({
-          heading: "Grammar & Rules",
-          children: [
-            built.whyIntro ? text(built.whyIntro) : null,
-            ...renderRules(built.rules || []),
-          ],
-        });
-      }
-      if (step === 4) return choiceScreen(built.choices[0]);
-      if (step === 5) return choiceScreen(built.choices[1]);
-      if (step === 6) return writeScreen(built.writes[0]);
-      if (step === 7) return writeScreen(built.writes[1]);
+      if (step === 2) return choiceScreen(built.choices[0]);
+      if (step === 3) return choiceScreen(built.choices[1]);
+      if (step === 4) return writeScreen(built.writes[0]);
+      if (step === 5) return writeScreen(built.writes[1]);
       return section({
         heading: "Read it again",
         children: [

@@ -784,10 +784,10 @@
         var lem = (fx && fx[1]) || X[0], mean = ls && ls[1], own = fx && fx[0] !== 'l';
         open('<div class="sum lat"><div class="srow"><span class="slem" lang="la">' + esc(lem) + '</span>' + (ls ? '<span class="tr" lang="la">' + esc(ls[0]) + '</span>' : '') + '<span class="sfreq" title="Occurrences in the Vulgate">' + (n || '') + '</span></div>' +
           (own ? fillLine(fx)
-            : mean ? '<div class="sdef">' + esc(mean) + ' <span class="gsrc">' + (ls[2] ? 'hand-checked' : 'Lewis &amp; Short') + '</span></div>'
+            : mean ? '<div class="sdef">' + esc(mean) + ' <span class="gsrc">' + (ls[2] === 1 ? 'hand-checked' : ls[2] === 2 ? 'Whitaker’s Words' : 'Lewis &amp; Short') + '</span></div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet (not checked by hand). See Lewis &amp; Short below.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
-          '<div class="src">Dictionary form and grammar: tagged automatically (LatinCy, checked against Whitaker’s Words).' + (ls && !own ? ' Meaning: Lewis &amp; Short (Perseus Digital Library, CC BY-SA 4.0)' + (ls[2] ? ', short form written for this site' : '') + '.' : '') + fillSrc(fx) + '</div>' +
+          '<div class="src">Dictionary form and grammar: tagged automatically (LatinCy, checked against Whitaker’s Words).' + (ls && !own ? (ls[2] === 2 ? ' Meaning: Whitaker’s Words.' : ' Meaning: Lewis &amp; Short (Perseus Digital Library, CC BY-SA 4.0)' + (ls[2] ? ', short form written for this site' : '') + '.') : '') + fillSrc(fx) + '</div>' +
           '<div class="row" id="latAlso" hidden></div>' +
           '<div class="row" id="ldescRow" hidden></div>' +
           '<div class="row"><a class="rc" href="#/search?lat=' + li + '">' + (n || 0) + '× in the Vulgate — list</a></div>' +
@@ -999,7 +999,7 @@
     if (lb) h += '<a class="cont" id="contLink" href="#/' + esc(last) + '"><span class="small">Continue where you left off</span><b>' + esc(displayBookName(lb) + ' ' + last.split('/')[1]) + '</b></a>';
     var bms = bmAll();
     if (bms.length) h += '<a class="cont bmhome" id="bmHome" href="#/bookmarks"><span class="small">Bookmarks</span><b>' + bms.length + ' saved</b></a>';
-    h += '<a class="cont wbhome" id="wbHome" href="workbook/"><span class="small">Learn Greek · Lessons 1–10</span><b>Workbook: Reading John</b></a>';
+    h += '<a class="cont wbhome" id="wbHome" href="workbook/"><span class="small">Learn Greek · All 50 lessons (Dev)</span><b>Workbook: Reading John</b></a>';
     h += '<form id="hsearch" class="hsearch" role="search"><input id="hq" type="search" autocomplete="off" placeholder="Search a Greek or Latin word, or English" aria-label="Search the vocabulary"><button class="obtn" type="submit">Search</button></form><div id="toc">';
     /* three plain sections (Drake): Septuagint (canonical OT, Rahlfs order) · Apocrypha (Rahlfs order) · New Testament */
     var sec = bookSections();

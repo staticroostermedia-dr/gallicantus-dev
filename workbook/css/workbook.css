@@ -294,9 +294,30 @@ table.data tr:last-child td { border-bottom: 0; }
   justify-content: space-between;
   gap: 12px;
 }
+.gloss .word-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .gloss .word { font-family: var(--greek); font-size: 22px; line-height: 28px; font-weight: 650; }
+.gloss .tr { font-family: var(--font-ui); font-size: 0.92rem; color: var(--text-2); }
 .gloss .meaning { font-size: 18px; line-height: 24px; font-weight: 500; }
 .gloss .meta { font-size: 14px; line-height: 20px; color: var(--text-2); }
+
+.verse-en {
+  margin: 10px 0 18px;
+  padding: 10px 14px;
+  border-left: 2px solid var(--border-strong);
+  color: var(--text-2);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+.verse-en p { margin: 0 0 6px; }
+.verse-en p:last-child { margin-bottom: 0; }
+.verse-en .vn {
+  font-family: var(--font-ui);
+  font-size: 0.72em;
+  font-weight: 650;
+  color: var(--accent);
+  vertical-align: super;
+  margin-right: 5px;
+}
 
 .links { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 0; }
 .links a { color: var(--accent); }
