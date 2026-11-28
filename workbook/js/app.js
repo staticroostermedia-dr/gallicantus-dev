@@ -206,14 +206,14 @@
       const les = builtLesson();
       if (progress.view === "eimi") return data.eimiSteps;
       if (les && les.kind === "review" && les.steps) return les.steps;
-      return data.lessonSteps;
+      return 2;
     }
 
     function quizKeys() {
       if (progress.view === "eimi") return data.eimiQuiz;
       const les = builtLesson();
       if (les && les.quizKeys) return les.quizKeys;
-      return data.lessonQuiz;
+      return [];
     }
 
     function practiceKey() {
@@ -251,12 +251,6 @@
     function quizKey() {
       const step = lessonState().step;
       if (progress.view === "eimi") return step === 4 ? "s0" : null;
-      const les = builtLesson();
-      if (les && les.quizAtStep) return les.quizAtStep[String(step)] || null;
-      if (step === 2) return "c0";
-      if (step === 3) return "c1";
-      if (step === 4) return "w0";
-      if (step === 5) return "w1";
       return null;
     }
 
@@ -650,10 +644,6 @@
           ],
         });
       }
-      if (step === 2) return choiceScreen(built.choices[0]);
-      if (step === 3) return choiceScreen(built.choices[1]);
-      if (step === 4) return writeScreen(built.writes[0]);
-      if (step === 5) return writeScreen(built.writes[1]);
       return section({
         heading: "Read it again",
         children: [
@@ -671,7 +661,6 @@
                   : built.lookCallout
                     ? callout(built.lookCallout.lead, built.lookCallout.body)
                     : null,
-                ...recordBlock(lesson, quizKeys(), quizKeys().length, `${built.title} in ${built.verses}`),
               ]
             : null,
         ].flat(),
@@ -1164,7 +1153,8 @@
       const float = [];
       if (inLesson && tab === "Lesson") {
         const total = lessonSteps();
-        const label = view === "eimi" ? E.eimiSectionLabel(lesson.step) : E.sectionLabel(lesson.step);
+        const curStep = Math.min(lesson.step, total);
+        const label = view === "eimi" ? E.eimiSectionLabel(curStep) : E.sectionLabel(curStep);
         float.push(
           el(
             "div",
@@ -1174,10 +1164,10 @@
               { class: "floating-inner" },
               el("div", { class: "step-label" }, `Lesson · ${label}`),
               stepper(
-                `Step ${lesson.step} of ${total}`,
-                () => goToStep(lesson.step - 1),
-                () => goToStep(lesson.step + 1),
-                lesson.step <= 1,
+                `Step ${curStep} of ${total}`,
+                () => goToStep(curStep - 1),
+                () => goToStep(curStep + 1),
+                curStep <= 1,
                 false,
               ),
             ),
