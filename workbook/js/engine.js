@@ -67,6 +67,48 @@
     return a.length === b.length && a.every((word, i) => word === b[i]);
   }
 
+  function matchClause(words, pos, chunks, used) {
+    const remaining = used.filter((u) => !u).length;
+    if (remaining === 0) return pos;
+    for (let i = 0; i < chunks.length; i += 1) {
+      if (used[i]) continue;
+      const chunk = chunks[i];
+      if (pos + chunk.length > words.length) continue;
+      let ok = true;
+      for (let j = 0; j < chunk.length; j += 1) {
+        if (words[pos + j] !== chunk[j]) {
+          ok = false;
+          break;
+        }
+      }
+      if (!ok) continue;
+      used[i] = true;
+      const end = matchClause(words, pos + chunk.length, chunks, used);
+      used[i] = false;
+      if (end !== -1) return end;
+    }
+    return -1;
+  }
+
+  function matchClauses(words, clauses, ci, pos) {
+    if (ci === clauses.length) return pos === words.length;
+    const chunks = clauses[ci];
+    const used = Array.from({ length: chunks.length }, () => false);
+    const nextPos = matchClause(words, pos, chunks, used);
+    if (nextPos === -1) return false;
+    return matchClauses(words, clauses, ci + 1, nextPos);
+  }
+
+  function matchesTarget(builtWords, item) {
+    if (!item) return false;
+    if (sameWords(builtWords, item.target || [])) return true;
+    if (Array.isArray(item.accept) && item.accept.some((alt) => sameWords(builtWords, alt))) return true;
+    if (Array.isArray(item.clauses) && item.clauses.length) {
+      return matchClauses(builtWords, item.clauses, 0, 0);
+    }
+    return false;
+  }
+
   function sequentialOrder(count) {
     return Array.from({ length: count }, (_, i) => i);
   }
@@ -362,6 +404,7 @@
     tilesInTargetOrder,
     shuffleTiles,
     sameWords,
+    matchesTarget,
     sequentialOrder,
     shuffledOrder,
     emptyLesson,

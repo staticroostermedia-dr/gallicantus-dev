@@ -845,7 +845,7 @@
                 disabled: builtWords.length !== target.length,
                 onClick: () => {
                   if (builtWords.length !== target.length) return;
-                  lockPractice(item.id, builtWords.join(" "), E.sameWords(builtWords, target));
+                  lockPractice(item.id, builtWords.join(" "), E.matchesTarget(builtWords, item));
                 },
               }),
               button({
