@@ -804,24 +804,119 @@
         return used < total;
       });
       const greekish = !target[0] || /[ἀ-ὠἈ-Ὡά-ώΆ-Ώῖῦῆᾶῆΐΰᾳῃῳ]/.test(target.join(" ")) || /[Ͱ-Ͽἀ-῿]/.test(target.join(""));
+      const tray = el("div", { class: "answer-tray" + (builtWords.length ? "" : " empty") });
+      builtWords.forEach((word, index) => {
+        let suppressClick = false;
+        const btn = button({
+          label: word,
+          variant: "primary",
+          greek: greekish,
+          onClick: () => {
+            if (picked || suppressClick) return;
+            practiceDraft = practiceDraft.filter((_, i) => i !== index);
+            render();
+          },
+        });
+        btn.classList.add("tray-tile");
+        if (!picked && builtWords.length > 1) {
+          btn.style.touchAction = "none";
+          btn.addEventListener("pointerdown", (e) => {
+            if (e.pointerType === "mouse" && e.button !== 0) return;
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const rect = btn.getBoundingClientRect();
+            const offsetX = startX - rect.left;
+            const offsetY = startY - rect.top;
+            let dragging = false;
+            let ghost = null;
+            let dropSlot = null;
+
+            const clearMarkers = () => {
+              tray.querySelectorAll(".tray-tile").forEach((t) => {
+                t.classList.remove("drop-before", "drop-after");
+              });
+            };
+
+            const onMove = (ev) => {
+              if (!dragging) {
+                if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < 6) return;
+                dragging = true;
+                suppressClick = true;
+                btn.classList.add("dragging");
+                ghost = btn.cloneNode(true);
+                ghost.classList.remove("dragging");
+                ghost.classList.add("tray-ghost");
+                ghost.style.width = `${rect.width}px`;
+                ghost.style.height = `${rect.height}px`;
+                ghost.style.left = `${ev.clientX - offsetX}px`;
+                ghost.style.top = `${ev.clientY - offsetY}px`;
+                document.body.appendChild(ghost);
+              }
+              ghost.style.left = `${ev.clientX - offsetX}px`;
+              ghost.style.top = `${ev.clientY - offsetY}px`;
+
+              clearMarkers();
+              const tiles = Array.from(tray.querySelectorAll(".tray-tile"));
+              let bestIdx = -1;
+              let bestDist = Infinity;
+              tiles.forEach((t, ti) => {
+                const r = t.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                const dy = Math.abs(ev.clientY - cy);
+                const dx = Math.abs(ev.clientX - cx);
+                const dist = dy * 3 + dx;
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  bestIdx = ti;
+                }
+              });
+              if (bestIdx >= 0) {
+                const r = tiles[bestIdx].getBoundingClientRect();
+                const before = ev.clientX < r.left + r.width / 2;
+                dropSlot = before ? bestIdx : bestIdx + 1;
+                tiles[bestIdx].classList.add(before ? "drop-before" : "drop-after");
+              }
+            };
+
+            const cleanup = (ev) => {
+              btn.removeEventListener("pointermove", onMove);
+              btn.removeEventListener("pointerup", cleanup);
+              btn.removeEventListener("pointercancel", cleanup);
+              if (btn.hasPointerCapture(e.pointerId)) btn.releasePointerCapture(e.pointerId);
+              clearMarkers();
+              btn.classList.remove("dragging");
+              if (ghost) {
+                ghost.remove();
+                ghost = null;
+              }
+              if (dragging) {
+                if (ev.type === "pointerup" && dropSlot !== null) {
+                  const insertAt = dropSlot > index ? dropSlot - 1 : dropSlot;
+                  if (insertAt !== index) {
+                    const next = [...practiceDraft];
+                    const [moved] = next.splice(index, 1);
+                    next.splice(insertAt, 0, moved);
+                    practiceDraft = next;
+                    render();
+                    return;
+                  }
+                }
+                setTimeout(() => { suppressClick = false; }, 0);
+              }
+            };
+
+            btn.setPointerCapture(e.pointerId);
+            btn.addEventListener("pointermove", onMove);
+            btn.addEventListener("pointerup", cleanup);
+            btn.addEventListener("pointercancel", cleanup);
+          });
+        }
+        tray.appendChild(btn);
+      });
       return [
         item.english ? el("div", { class: "prompt-card" }, item.english) : null,
-        el(
-          "div",
-          { class: "answer-tray" + (builtWords.length ? "" : " empty") },
-          ...builtWords.map((word, index) =>
-            button({
-              label: word,
-              variant: "primary",
-              greek: greekish,
-              onClick: () => {
-                if (picked) return;
-                practiceDraft = practiceDraft.filter((_, i) => i !== index);
-                render();
-              },
-            }),
-          ),
-        ),
+        tray,
         remaining.length && !picked
           ? wrap(
               ...remaining.map((tile) =>

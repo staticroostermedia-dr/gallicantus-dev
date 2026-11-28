@@ -434,6 +434,37 @@ table.data tr:last-child td { border-bottom: 0; }
 .answer-tray.empty {
   border-color: var(--border);
 }
+.tray-tile {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+}
+.tray-tile.dragging {
+  opacity: 0.35;
+  cursor: grabbing;
+}
+.tray-tile.drop-before::before,
+.tray-tile.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.tray-tile.drop-before::before { left: -6px; }
+.tray-tile.drop-after::after { right: -6px; }
+.tray-ghost {
+  position: fixed;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.92;
+  transform: scale(1.05);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  cursor: grabbing;
+}
 .tray-placeholder {
   color: var(--text-2);
   font-family: var(--font-ui);
