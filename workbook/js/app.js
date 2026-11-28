@@ -92,20 +92,20 @@
     return el("div", { class: "seg", role: "tablist" }, ...buttons);
   }
 
-  function stepper(step, count, onChange, noun) {
+  function stepper(centerText, onBack, onNext, backDisabled, nextDisabled) {
     return el(
       "div",
       { class: "stepper" },
       button({
         label: "←",
-        onClick: () => onChange(step - 1),
-        disabled: step <= 1,
+        onClick: onBack,
+        disabled: !!backDisabled,
       }),
-      el("div", { class: "count" }, `${noun} ${step} of ${count}`),
+      el("div", { class: "count" }, centerText),
       button({
         label: "→",
-        onClick: () => onChange(step + 1),
-        disabled: step >= count,
+        onClick: onNext,
+        disabled: !!nextDisabled,
       }),
     );
   }
@@ -161,6 +161,34 @@
       storageOn = E.writeStore(data, progress, storage);
       render();
     };
+
+    const FREE_MAX_LESSON = 10;
+    const PASS_RATE = 0.7;
+
+    function lessonPassed(id) {
+      if (id === "eimi") return !!progress.eimi?.finalized;
+      const p = progress.practice[id];
+      const total = E.practiceFor(data, id).length;
+      return total > 0 && !!p && p.bestScore / total >= PASS_RATE;
+    }
+
+    function lessonUnlocked(id) {
+      const n = Number(id);
+      if (!data.lessons[id] || !Number.isFinite(n) || n < 1 || n > FREE_MAX_LESSON) return false;
+      if (n === 1) return true;
+      return lessonPassed(String(n - 1));
+    }
+
+    function chartOptions() {
+      const inEimi = progress.view === "eimi";
+      const built = builtLesson();
+      const extras = inEimi ? [] : built?.chartExtra || [];
+      return [...extras.map((x) => ({ value: x.value, label: x.label })), ...data.standingCharts];
+    }
+
+    if (progress.view === "lesson" && !lessonUnlocked(progress.lessonId)) {
+      progress = { ...progress, view: "map", tab: "Lesson", lessonId: "1" };
+    }
 
     function readyIds() {
       return E.readyLessonIds(data);
@@ -248,7 +276,21 @@
 
     function goToStep(next) {
       const step = lessonState().step;
-      const target = E.clamp(next, lessonSteps());
+      const total = lessonSteps();
+      if (next > total) {
+        if (!canAdvance()) {
+          needAnswer = true;
+          render();
+          return;
+        }
+        needAnswer = false;
+        opened = null;
+        const opts = chartOptions();
+        if (opts.length) chart = opts[0].value;
+        setProgress((current) => ({ ...current, tab: "Charts" }));
+        return;
+      }
+      const target = E.clamp(next, total);
       if (target === step) return;
       if (target > step && !canAdvance()) {
         needAnswer = true;
@@ -268,6 +310,19 @@
       const p = pack();
       const list = items();
       const screens = list.length + 1;
+      if (next < 1) {
+        needAnswer = false;
+        setProgress((current) => ({ ...current, tab: "Words" }));
+        return;
+      }
+      if (next > screens) {
+        const key = practiceKey();
+        const nextId = String(Number(key) + 1);
+        if (key !== "eimi" && lessonPassed(key) && lessonUnlocked(nextId)) {
+          openLesson(nextId);
+        }
+        return;
+      }
       const target = E.clamp(next, screens);
       if (target === p.step) return;
       if (target > p.step && !canAdvancePractice()) {
@@ -355,10 +410,14 @@
     }
 
     function openLesson(id) {
-      if (!data.lessons[id]) return;
+      if (!lessonUnlocked(id)) return;
       needAnswer = false;
       opened = null;
       drafts = {};
+      practiceDraft = [];
+      practicePairs = {};
+      matchPick = null;
+      showModel = false;
       const extra = data.lessons[id].chartExtra || [];
       chart = extra[0]?.value ?? "present";
       setProgress((current) => ({ ...current, tab: "Lesson", view: "lesson", lessonId: id }));
@@ -696,20 +755,20 @@
     }
 
     function mapBody() {
-      const ids = readyIds();
-      const readyDone = ids.filter((id) => progress.lessons[id]?.finalized).length;
+      const freeIds = readyIds().filter((id) => Number(id) <= FREE_MAX_LESSON);
+      const readyDone = freeIds.filter((id) => lessonPassed(id)).length;
       const nums = "0 I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII XIX XX XXI XXII XXIII XXIV XXV XXVI XXVII XXVIII XXIX XXX XXXI XXXII XXXIII XXXIV XXXV XXXVI XXXVII XXXVIII XXXIX XL XLI XLII XLIII XLIV XLV XLVI XLVII XLVIII XLIX L".split(" ");
       const items = data.unitMap.map((row) => {
         const n = String(nums.indexOf(row.lesson));
-        const done = !!progress.lessons[n]?.finalized;
-        const hasLesson = !!data.lessons[n];
+        const done = lessonPassed(n);
+        const unlocked = lessonUnlocked(n);
         return el(
           "button",
           {
             type: "button",
-            class: "toc-row" + (done ? " done" : "") + (!hasLesson ? " locked" : ""),
-            disabled: !hasLesson,
-            onClick: () => hasLesson && openLesson(n),
+            class: "toc-row" + (done ? " done" : "") + (!unlocked ? " locked" : ""),
+            disabled: !unlocked,
+            onClick: () => unlocked && openLesson(n),
           },
           el("span", { class: "toc-num" }, row.lesson + (done ? " ✓" : "")),
           el(
@@ -718,14 +777,14 @@
             el("span", { class: "toc-verses" }, row.verses),
             el("span", { class: "toc-about" }, row.about),
           ),
-          el("span", { class: "toc-go", "aria-hidden": "true" }, hasLesson ? "›" : "🔒"),
+          el("span", { class: "toc-go", "aria-hidden": "true" }, unlocked ? "›" : "🔒"),
         );
       });
       return section({
         heading: "Contents",
         children: [
-          text("Read the Gospel of John in Greek from the first verse. Select any lesson to begin."),
-          readyDone > 0 ? status("success", `${readyDone} of ${ids.length} lessons complete.`) : null,
+          text("Read the Gospel of John in Greek from the first verse. Complete each lesson's practice with at least 70% accuracy to unlock the next lesson."),
+          readyDone > 0 ? status("success", `${readyDone} of ${freeIds.length} lessons complete.`) : null,
           el("div", { class: "toc-list" }, ...items),
         ],
       });
@@ -980,13 +1039,29 @@
       if (p.lastCompletedAt) recordRows.push({ label: "Last completed", value: E.formatStamp(p.lastCompletedAt) });
       const practiceItem = p.step <= list.length ? list[p.order[p.step - 1]] : null;
       if (!practiceItem) {
+        const score = p.finalized ? p.lastScore : E.practiceScore(p, list);
+        const pct = list.length ? Math.round((score / list.length) * 100) : 0;
+        const passedThisTry = list.length > 0 && score / list.length >= PASS_RATE;
+        const passedEver = lessonPassed(key);
+        const nextId = String(Number(key) + 1);
+        const hasNextFree = key !== "eimi" && Number(nextId) <= FREE_MAX_LESSON && !!data.lessons[nextId];
+        const canGoNext = passedEver && hasNextFree;
         return section({
           heading,
           children: [
-            p.finalized ? status("success", `This try: ${p.lastScore} of ${list.length}.`) : null,
+            passedThisTry
+              ? status("success", `Passed! ${score} of ${list.length} (${pct}%).`)
+              : status("warning", `${score} of ${list.length} (${pct}%). Score at least 70% to unlock the next lesson.`),
             properties(recordRows),
-            text("Practice is separate from the lesson. You can do it again at any time. Your best score stays in the record."),
-            button({ label: "Practice again", variant: "primary", onClick: redoPractice }),
+            passedEver && key === String(FREE_MAX_LESSON)
+              ? callout("All 10 free lessons complete", "Lessons XI–L are locked in the current free version.")
+              : null,
+            wrap(
+              canGoNext
+                ? button({ label: `Next lesson (Lesson ${nextId}) →`, variant: "primary", onClick: () => openLesson(nextId) })
+                : null,
+              button({ label: "Practice again", variant: canGoNext ? "quiet" : "primary", onClick: redoPractice }),
+            ),
           ],
         });
       }
@@ -1069,37 +1144,27 @@
 
     function render() {
       const { tab, view } = progress;
-      const showLessonNav = tab === "Lesson" && view !== "map";
-      const showPracticeNav = tab === "Practice";
+      const inLesson = view !== "map";
       const lesson = lessonState();
       const p = pack();
       const list = items();
-      const practiceItem = p.step <= list.length ? list[p.order[p.step - 1]] : null;
-      const qk = quizKey();
 
       const body = [];
-      body.push(segmented(["Lesson", "Charts", "Words", "Practice"], tab, setTab));
+      if (inLesson) {
+        body.push(segmented(["Lesson", "Charts", "Words", "Practice"], tab, setTab));
+      }
       if (tab === "Lesson" && view === "map") body.push(mapBody());
       if (tab === "Lesson" && view === "lesson") body.push(header(), johnBody());
       if (tab === "Lesson" && view === "eimi") body.push(header(), eimiBody());
       if (tab === "Charts") body.push(...chartsBody());
       if (tab === "Words") body.push(wordsBody());
       if (tab === "Practice") body.push(practiceBody());
-      if ((tab === "Lesson" && view !== "map") || tab === "Practice") body.push(el("div", { class: "stepper-space", "aria-hidden": "true" }));
+      if (inLesson) body.push(el("div", { class: "stepper-space", "aria-hidden": "true" }));
 
       const float = [];
-      if (showLessonNav) {
+      if (inLesson && tab === "Lesson") {
+        const total = lessonSteps();
         const label = view === "eimi" ? E.eimiSectionLabel(lesson.step) : E.sectionLabel(lesson.step);
-        float.push(
-          el(
-            "div",
-            { class: "floating" },
-            el("div", { class: "floating-inner" }, el("div", { class: "step-label" }, label), stepper(lesson.step, lessonSteps(), goToStep, "Step")),
-          ),
-        );
-      }
-      if (showPracticeNav) {
-        const screens = list.length + 1;
         float.push(
           el(
             "div",
@@ -1107,8 +1172,100 @@
             el(
               "div",
               { class: "floating-inner" },
-              el("div", { class: "step-label" }, p.step <= list.length ? "Item" : "Score"),
-              stepper(p.step, screens, goToPracticeStep, "Step"),
+              el("div", { class: "step-label" }, `Lesson · ${label}`),
+              stepper(
+                `Step ${lesson.step} of ${total}`,
+                () => goToStep(lesson.step - 1),
+                () => goToStep(lesson.step + 1),
+                lesson.step <= 1,
+                false,
+              ),
+            ),
+          ),
+        );
+      } else if (inLesson && tab === "Charts") {
+        const opts = chartOptions();
+        const curIdx = Math.max(0, opts.findIndex((o) => o.value === chart));
+        const curOpt = opts[curIdx] || opts[0];
+        float.push(
+          el(
+            "div",
+            { class: "floating" },
+            el(
+              "div",
+              { class: "floating-inner" },
+              el("div", { class: "step-label" }, `Charts · ${curOpt ? curOpt.label : ""}`),
+              stepper(
+                `Chart ${curIdx + 1} of ${opts.length}`,
+                () => {
+                  if (curIdx > 0) {
+                    chart = opts[curIdx - 1].value;
+                    render();
+                  } else {
+                    setLessonState((c) => ({ ...c, step: lessonSteps() }));
+                    setTab("Lesson");
+                  }
+                },
+                () => {
+                  if (curIdx < opts.length - 1) {
+                    chart = opts[curIdx + 1].value;
+                    render();
+                  } else {
+                    setTab("Words");
+                  }
+                },
+                false,
+                false,
+              ),
+            ),
+          ),
+        );
+      } else if (inLesson && tab === "Words") {
+        const opts = chartOptions();
+        float.push(
+          el(
+            "div",
+            { class: "floating" },
+            el(
+              "div",
+              { class: "floating-inner" },
+              el("div", { class: "step-label" }, "Words"),
+              stepper(
+                "Vocabulary",
+                () => {
+                  if (opts.length) chart = opts[opts.length - 1].value;
+                  setTab("Charts");
+                },
+                () => {
+                  setPractice((c) => ({ ...c, step: 1 }));
+                  setTab("Practice");
+                },
+                false,
+                false,
+              ),
+            ),
+          ),
+        );
+      } else if (inLesson && tab === "Practice") {
+        const screens = list.length + 1;
+        const key = practiceKey();
+        const nextId = String(Number(key) + 1);
+        const canNextLesson = p.step >= screens && key !== "eimi" && lessonPassed(key) && lessonUnlocked(nextId);
+        float.push(
+          el(
+            "div",
+            { class: "floating" },
+            el(
+              "div",
+              { class: "floating-inner" },
+              el("div", { class: "step-label" }, p.step <= list.length ? `Practice · Question ${p.step} of ${list.length}` : "Practice · Score"),
+              stepper(
+                p.step <= list.length ? `Practice ${p.step} of ${list.length}` : "Score",
+                () => goToPracticeStep(p.step - 1),
+                () => goToPracticeStep(p.step + 1),
+                false,
+                p.step >= screens && !canNextLesson,
+              ),
             ),
           ),
         );
