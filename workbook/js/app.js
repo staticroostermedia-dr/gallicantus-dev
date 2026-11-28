@@ -747,7 +747,6 @@
       return section({
         heading: "Contents",
         children: [
-          text("Read the Gospel of John in Greek from the first verse. Complete each lesson's practice with at least 70% accuracy to unlock the next lesson."),
           readyDone > 0 ? status("success", `${readyDone} of ${freeIds.length} lessons complete.`) : null,
           el("div", { class: "toc-list" }, ...items),
         ],
