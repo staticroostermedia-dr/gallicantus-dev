@@ -581,11 +581,7 @@
       $('#sfreq').textContent = inNT ? nt : lx; $('#sfreq').title = inNT ? 'Occurrences in the New Testament (NA28 words, TAGNT)' : 'Occurrences in the LXX';
       $('#freqChip').title = nChap + '× in this chapter, ' + (fd.b[cur.book] || 0) + '× in this book; ' + lx + '× in the Septuagint, ' + nt + '× in the New Testament — tap to list';
     });
-    bucket('etym', lid).then(function (e) {
-      if (!alive() || !e) return;
-      var r = $('#etyRow'); r.hidden = false;
-      r.innerHTML = '<span class="rl">Etym.</span> <span class="ety">' + esc(e.t) + (e.d && e.d.length ? ' <span class="sub">→ ' + e.d.map(esc).join(', ') + '</span>' : '') + '</span><div class="src">Wiktionary · CC BY-SA 4.0</div>';
-    });
+    bucket('etym', lid).then(function (e) { if (alive()) etymRow($('#etyRow'), e); });
     bucket('desc', lid).then(function (d) { if (alive()) descRow($('#descRow'), d); });
     function addRef(n, label, line) {
       var c = document.createElement('button'); c.className = 'rc'; c.dataset.n = n; c.dataset.line = line; c.textContent = label;
@@ -796,14 +792,34 @@
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
           '<div class="src">Dictionary form and grammar: tagged automatically (LatinCy, checked against Whitaker’s Words).' + (ls && !own ? (ls[2] === 2 ? ' Meaning: Whitaker’s Words.' : ' Meaning: Lewis &amp; Short (Perseus Digital Library, CC BY-SA 4.0)' + (ls[2] ? ', short form written for this site' : '') + '.') : '') + fillSrc(fx) + '</div>' +
           '<div class="row" id="latAlso" hidden></div>' +
+          '<div class="row" id="letyRow" hidden></div>' +
           '<div class="row" id="ldescRow" hidden></div>' +
           '<div class="row"><a class="rc" href="#/search?lat=' + li + '">' + (n || 0) + '× in the Vulgate — list</a></div>' +
           '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
           '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div></div>');
         if (!alsoHiddenLat(lem, X[1])) latAlso(li, w, tk);
+        onceGet('data/letym/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) etymRow($('#letyRow'), d && d[li]); });
         onceGet('data/ldesc/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) descRow($('#ldescRow'), d && d[li]); });
       });
     });
+  }
+  /* Etymology: Wiktionary prose + related/derived terms (data/etym, data/letym). Long prose folds cleanly behind '+ more'. */
+  function etymRow(box, e) {
+    if (!box || !e || !e.t) return;
+    var t = e.t, cut = t.length > 260 ? t.lastIndexOf(' ', 230) : -1;
+    var body = cut > 80
+      ? esc(t.slice(0, cut)) + '<span class="edots">…</span><span class="emore" hidden>' + esc(t.slice(cut)) + '</span> <button type="button" class="dtog" aria-expanded="false">+ more</button>'
+      : esc(t);
+    box.innerHTML = '<span class="rl">Etym.</span> <span class="ety">' + body +
+      (e.d && e.d.length ? ' <span class="sub">→ ' + e.d.map(esc).join(', ') + '</span>' : '') +
+      '</span><div class="src">Wiktionary · CC BY-SA 4.0</div>';
+    if (cut > 80) box.querySelector('.dtog').onclick = function (ev) {
+      ev.stopPropagation();
+      var m = box.querySelector('.emore'), d = box.querySelector('.edots'), open = m.hidden;
+      m.hidden = !open; if (d) d.hidden = open;
+      this.textContent = open ? 'fewer' : '+ more'; this.setAttribute('aria-expanded', String(open));
+    };
+    box.hidden = false;
   }
   /* Descendants: Wiktionary's list for this exact dictionary form (data/desc, data/ldesc; build/tools/build_desc.py). No list → no row at all. */
   function descRow(box, list) {
