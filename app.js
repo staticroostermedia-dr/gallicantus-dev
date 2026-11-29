@@ -201,9 +201,11 @@
     get('data/' + b.id + '/' + ch + '.json').then(function (vs) {
       ENSTAT = {};
       if (NOTES === null) onceGet('data/notes.json').then(function (n) { NOTES = n || {}; markNotes(b.id, ch); });
-      var h = modeBar() + '<h1>' + esc(bookName(b)) + ' ' + esc(chName(b, ch)) + (b.id === 'Ps' ? '<small>Greek (LXX) psalm numbering — e.g. LXX Ps 22 = Hebrew/English Ps 23.</small>' : '') + '</h1>';
-      if (APOC[b.id]) h += '<p class="apocnote"><span class="apoc">Apocrypha</span> ' + esc(APOCNOTE) + '</p>';
-      else if (APOCPART[b.id] && (b.id !== 'Ps' || ch === '151')) h += '<p class="apocnote"><span class="apoc">Apocrypha</span> ' + esc(APOCPART[b.id]) + '</p>';
+      var h = modeBar() + '<h1>' + esc(bookName(b)) + ' ' + esc(chName(b, ch)) + '</h1>';
+      var footNotes = [];
+      if (b.id === 'Ps') footNotes.push('Greek (LXX) psalm numbering — e.g. LXX Ps 22 = Hebrew/English Ps 23.');
+      if (APOC[b.id]) footNotes.push(APOCNOTE);
+      else if (APOCPART[b.id] && (b.id !== 'Ps' || ch === '151')) footNotes.push(APOCPART[b.id]);
       if (vbase) {
         var vcur = VERS[vbase].v.filter(function (x) { return x[0] === b.id; })[0];
         h += '<div class="verpick"><span class="vlab">Version</span><span class="vseg" role="group" aria-label="Greek version">' + VERS[vbase].v.map(function (x) {
@@ -231,9 +233,11 @@
       var next = bi < b.chapters.length - 1 ? [b, b.chapters[bi + 1]] : (VIS[b.vi + 1] ? [VIS[b.vi + 1], VIS[b.vi + 1].chapters[0]] : null);
       h += '<nav class="chnav">' + (prev ? '<a href="#/' + prev[0].id + '/' + prev[1] + '">‹ ' + esc(bookName(prev[0])) + ' ' + prev[1] + '</a>' : '<span></span>') +
         (next ? '<a href="#/' + next[0].id + '/' + next[1] + '">' + esc(bookName(next[0])) + ' ' + next[1] + ' ›</a>' : '') + '</nav>';
-      if (b.nt) h += '<p class="small">Greek: words of the NA28 text with dictionary forms, grammar and glosses from STEPBible TAGNT (Tyndale House, Cambridge; CC BY 4.0, <a href="https://www.STEPBible.org" target="_blank" rel="noopener">STEPBible.org</a>). English: World English Bible (public domain, eBible.org). <a href="#/about">Sources &amp; caveats</a></p>';
-      else if (!b.en) h += '<p class="small">' + (vbase ? 'No English is shown for this version: Brenton translated the ' + esc(VERS[vbase].v[0][1]) + ' version.' : 'No Brenton English is available for this book.') + '</p>';
-      if (!b.nt) h += '<p class="small">Greek: Brenton’s Greek text (1851, Vaticanus-based; public domain, eBible.org). English: Brenton 1851 (public domain), translated from this same Greek. Dictionary forms and grammar are tagged automatically. <a href="#/about">Sources &amp; caveats</a></p>';
+      var srcNote = b.nt
+        ? 'Greek: words of the NA28 text with dictionary forms, grammar and glosses from STEPBible TAGNT (Tyndale House, Cambridge; CC BY 4.0, <a href="https://www.STEPBible.org" target="_blank" rel="noopener">STEPBible.org</a>). English: World English Bible (public domain, eBible.org).'
+        : (!b.en ? (vbase ? 'No English is shown for this version: Brenton translated the ' + esc(VERS[vbase].v[0][1]) + ' version. ' : 'No Brenton English is available for this book. ') : '') +
+          'Greek: Brenton’s Greek text (1851, Vaticanus-based; public domain, eBible.org). English: Brenton 1851 (public domain), translated from this same Greek. Dictionary forms and grammar are tagged automatically.';
+      h += '<p class="small">' + (footNotes.length ? footNotes.map(esc).join(' ') + ' ' : '') + srcNote + ' <a href="#/about">Sources &amp; caveats</a></p>';
       var m = $('#main'); m.innerHTML = h; m.onclick = onWord;
       var wkP = onceGet('data/wk/index.json').then(function (ix) { return ix && ix.indexOf(b.id + '/' + ch) >= 0 ? onceGet('data/wk/' + b.id + '/' + ch + '.json') : null; }).then(function (wk) {   /* separate CC BY-SA layer: Wiktionary form-to-dictionary-form links */
         if (!wk || cur.book !== b.id || String(cur.ch) !== String(ch)) return;
@@ -671,11 +675,14 @@
       var h = modeBar() + '<h1>' + esc(bookName(b)) + ' ' + esc(chName(b, ch));
       var same = L.length === 1 && L[0].length < 4 && VGNAME[L[0][0]] && String(L[0][1]) === String(ch) && (VGNAME[L[0][0]].split(' (')[0] === bookName(b) || b.id === 'Ps' || KJVAPP[L[0][0]]);
       if (L.length && !same) h += '<small>Vulgate: ' + L.map(function (x) { return esc(vgRef(x[0], x[1]) + (x.length > 3 ? ':' + x[2] + '–' + x[3] : '')); }).join(' + ') + '</small>';
-      if (b.id === 'Ps') h += '<small>The Vulgate numbers the psalms as the Greek does (Hebrew/English numbering is often one higher).</small>';
       h += '</h1>';
-      if (b.latinOnly) h += '<p class="apocnote"><span class="apoc">Latin only</span> There is no Greek text for this book.</p>';
-      if (VNOTE[b.id + '/' + ch]) h += '<p class="badge vnote">' + esc(VNOTE[b.id + '/' + ch]) + '</p>';
-      if (single) h += '<p class="badge">' + esc(single) + '</p>';
+      var latFootNotes = [];
+      if (b.id === 'Ps') latFootNotes.push('The Vulgate numbers the psalms as the Greek does (Hebrew/English numbering is often one higher).');
+      if (APOC[b.id]) latFootNotes.push(APOCNOTE);
+      else if (APOCPART[b.id] && (b.id !== 'Ps' || ch === '151')) latFootNotes.push(APOCPART[b.id]);
+      if (b.latinOnly) latFootNotes.push('Latin only: there is no Greek text for this book.');
+      if (VNOTE[b.id + '/' + ch]) latFootNotes.push(VNOTE[b.id + '/' + ch]);
+      if (single) latFootNotes.push(single);
       if (!L.length) {
         var why = MISSING[b.id] || { 'Ps/151': 'Psalm 151 is not in the Vulgate.' }[b.id + '/' + ch] ||
           (b.id === '3Macc' || b.id === '4Macc' ? bookName(b) + ' is not in the Vulgate.' : 'The Latin Vulgate has no text for this chapter.');
@@ -714,11 +721,11 @@
         lat.forEach(function (x, i) { if (!used[i]) h += '<p class="verse lverse lonly">' + latHtml(x) + '</p>'; });
       }
       h += '<nav class="chnav">' + chNav(b, ch) + '</nav>';
-      h += kjv ? '<p class="small">Latin: Vulgate appendix, Hetzenauer’s Clementine edition (1914; public domain), transcribed and proofread against the printed page. English: King James Version Apocrypha (1611; public domain outside the UK), whose verse division the Latin follows. ' +
+      var latFootPrefix = latFootNotes.length ? latFootNotes.map(esc).join(' ') + ' ' : '';
+      h += kjv ? '<p class="small">' + latFootPrefix + 'Latin: Vulgate appendix, Hetzenauer’s Clementine edition (1914; public domain), transcribed and proofread against the printed page. English: King James Version Apocrypha (1611; public domain outside the UK), whose verse division the Latin follows. ' +
         'Latin words are linked to a dictionary form only where the same form is tagged the same way elsewhere in the Vulgate. <a href="#/about">Sources &amp; caveats</a></p>'
-        : '<p class="small">Latin: Clementine Vulgate (1592/1598; public domain, eBible.org latVUC). English: Douay-Rheims 1899 American edition (public domain, eBible.org engDRA). ' +
-        'Latin dictionary forms are tagged automatically (LatinCy, checked against Whitaker’s Words) and hidden where the checks disagree; meanings are hand-checked short meanings linked to Lewis &amp; Short (Perseus, CC BY-SA 4.0), or chosen from context (marked “meaning from context”). ' +
-        'Some dictionary forms and meanings come from Whitaker’s Words (William Whitaker; free for any use). <a href="#/about">Sources &amp; caveats</a></p>';
+        : '<p class="small">' + latFootPrefix + 'Latin: Clementine Vulgate (1592/1598; public domain, eBible.org latVUC). English: Douay-Rheims 1899 American edition (public domain, eBible.org engDRA). ' +
+        'Latin dictionary forms are tagged automatically (LatinCy, checked against Whitaker’s Words) and hidden where the checks disagree; meanings are hand-checked short meanings linked to Lewis &amp; Short (Perseus, CC BY-SA 4.0), Whitaker’s Words, or chosen from context (marked “meaning from context”). <a href="#/about">Sources &amp; caveats</a></p>';
       var m = $('#main'); m.innerHTML = h;
       m.onclick = function (e) { if (e.target.closest('.lw')) return onLatWord(e); onWord(e); };
       if (history.state && history.state.y != null) restoreSpot();
