@@ -27,7 +27,7 @@
   }
   function bookName(b) { var base = VBASE[b.id]; return base ? VERS[base].name : b.name; }
   var APP_NAME = 'Gallicantus';
-  function displayBookName(b) { return b.id === 'PrMan' ? 'Prayer of Manasseh (Odes 12)' : bookName(b); }
+  function displayBookName(b) { return bookName(b); }
   function bookSections() {   /* same three sections on the home page and in the Books drawer */
     var sec = [['Septuagint', []], ['Apocrypha', []], ['New Testament', []]], nt = false;
     VIS.forEach(function (b) { if (b.id === 'Matt' || VBASE[b.id] === 'Matt') nt = true; sec[nt ? 2 : APOC[VBASE[b.id] || b.id] ? 1 : 0][1].push(b); });
