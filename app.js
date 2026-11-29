@@ -506,12 +506,8 @@
       '<div class="sparse"><span lang="grc" class="sform">' + esc(form) + '</span> ' + esc(pl) + '</div>' +
       '<div class="sbw" id="sbw" hidden></div><div class="sla" id="sla" hidden></div><div class="slx" id="slx" hidden></div>' +
       '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
-      '<div id="more" hidden><div class="ph"><span class="form" hidden></span>' +
-      '<div class="chips"><span class="chip pos">' + esc(posName) + '</span>' + (p.pos === 'RA' ? chip('article') : '') + parseChips(p) +
-      '</div><div class="src">Dictionary form' + (wkl ? ' (from Wiktionary, CC BY-SA 4.0)' : '') + ' and grammar: ' + (BYID[cur.book] && BYID[cur.book].nt ? 'STEPBible TAGNT (CC BY 4.0)' : 'tagged automatically') + '</div>' +
-      '<div id="gexp" class="gexp" hidden></div></div>' +
+      '<div id="more" hidden>' +
       '<div class="tabs" id="mtabs"></div><div id="mbody" class="mbody"></div>' +
-      '<details class="row" id="formsRow"><summary><span class="rl">' + (p.verb ? 'Conjugation' : p.c ? 'Declension' : 'Forms') + '</span> <span class="rv">' + esc(M[1].replace(/^[^:]+: ?/, '')) + '</span></summary><div id="pdBox"></div></details>' +
       (alts.length ? '<div class="row" id="altRow"><span class="rl">Other meanings</span>' + alts.map(function (x) { return '<div class="alt">' + esc(x[0]) + slab(x[1]) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="row" id="ntRow" hidden></div>' +
       '<div class="row" id="etyRow" hidden></div>' +
@@ -553,33 +549,35 @@
     function showTab(i) {
       document.querySelectorAll('#mtabs .tab').forEach(function (x, j) { x.classList.toggle('on', i === j); });
       var t = TABS[i]; if (!t) return;
-      $('#mbody').innerHTML = '<ol class="senses">' + t.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' +
-        (t.extra || '') + '<div class="src">' + t.src + '</div>';
-      store('lxx-tab', t.key);
+      $('#mbody').innerHTML = t.html != null
+        ? t.html
+        : '<ol class="senses">' + t.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (t.extra || '') + '<div class="src">' + t.src + '</div>';
+      if (t.key !== 'forms') store('lxx-tab', t.key);
     }
-    Promise.all([bucket('dict', lid), bucket('lsj', lid)]).then(function (r) {
+    Promise.all([bucket('dict', lid), bucket('lsj', lid), bucket('forms', lid)]).then(function (r) {
       if (!alive()) return;
-      var a = r[0], l = r[1];
+      var a = r[0], l = r[1], fd = r[2];
       var ds = dictSrc(a);
       if (a && a.s && a.s.length) TABS.push({ key: 'as', name: ds[0], s: a.s, src: ds[1], extra: hebLine(a.lxx) });
       else if (a && a.g) TABS.push({ key: 'as', name: ds[0], s: [a.g], src: ds[1] });
       if (l && l.s.length) TABS.push({ key: 'lsj', name: 'LSJ', s: l.s, src: 'STEPBible TFLSJ (LSJ) · CC BY 4.0' });
+      if (fd) {
+        var tbl = paradigm(mergeForms(fd), mi, form);
+        if (tbl) {
+          var chartName = p.verb ? 'Conjugation' : p.c ? 'Declension' : 'Forms';
+          TABS.push({ key: 'forms', name: chartName, html: tbl, cls: ' tab-conj' });
+        }
+        var lx = 0, nt = 0; Object.keys(fd.b).forEach(function (b) { if (BYID[b] && BYID[b].nt) nt += fd.b[b]; else lx += fd.b[b]; });
+        var inNT = BYID[cur.book] && BYID[cur.book].nt;
+        $('#freqChip').textContent = [lx ? lx + '× LXX' : '', nt ? nt + '× NT' : ''].filter(Boolean).join(' · ') || '0×';
+        $('#sfreq').textContent = inNT ? nt : lx; $('#sfreq').title = inNT ? 'Occurrences in the New Testament (NA28 words, TAGNT)' : 'Occurrences in the LXX';
+        $('#freqChip').title = nChap + '× in this chapter, ' + (fd.b[cur.book] || 0) + '× in this book; ' + lx + '× in the Septuagint, ' + nt + '× in the New Testament — tap to list';
+      }
       if (!TABS.length) { $('#mtabs').hidden = true; return; }
-      $('#mtabs').innerHTML = TABS.map(function (t, i) { return '<button class="tab" data-i="' + i + '">' + esc(t.name) + '</button>'; }).join('');
+      $('#mtabs').innerHTML = TABS.map(function (t, i) { return '<button class="tab' + (t.cls || '') + '" data-i="' + i + '">' + esc(t.name) + '</button>'; }).join('');
       var pref = load('lxx-tab'), i0 = 0; TABS.forEach(function (t, i) { if (t.key === pref) i0 = i; });
       showTab(i0);
       if (l && l.lit) addRef('lit', 'Lit.', '<span class="small">Earliest LSJ citation:</span> ' + esc(l.lit));
-    });
-    bucket('forms', lid).then(function (fd) {
-      if (!alive() || !fd) return;
-      var tbl = paradigm(mergeForms(fd), mi, form);
-      $('#pdBox').innerHTML = tbl || '<div class="small">Indeclinable.</div>';
-      if (!tbl) $('#formsRow').classList.add('flat');
-      var lx = 0, nt = 0; Object.keys(fd.b).forEach(function (b) { if (BYID[b] && BYID[b].nt) nt += fd.b[b]; else lx += fd.b[b]; });
-      var inNT = BYID[cur.book] && BYID[cur.book].nt;
-      $('#freqChip').textContent = [lx ? lx + '× LXX' : '', nt ? nt + '× NT' : ''].filter(Boolean).join(' · ') || '0×';
-      $('#sfreq').textContent = inNT ? nt : lx; $('#sfreq').title = inNT ? 'Occurrences in the New Testament (NA28 words, TAGNT)' : 'Occurrences in the LXX';
-      $('#freqChip').title = nChap + '× in this chapter, ' + (fd.b[cur.book] || 0) + '× in this book; ' + lx + '× in the Septuagint, ' + nt + '× in the New Testament — tap to list';
     });
     bucket('etym', lid).then(function (e) { if (alive()) etymRow($('#etyRow'), e); });
     bucket('desc', lid).then(function (d) { if (alive()) descRow($('#descRow'), d); });

@@ -89,6 +89,7 @@ body.noen .en{display:none}
 .tabs{display:flex;gap:.2rem;border-bottom:1px solid var(--line);margin:.2rem 0 .3rem}
 .tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:600 .78rem var(--ui);padding:.35rem .5rem;cursor:pointer}
 .tab.on{color:var(--fg);border-bottom-color:var(--accent)}
+.tab.tab-conj{color:var(--accent)}
 .mbody{min-height:2.5rem}
 .senses{margin:.1rem 0 .1rem;padding-left:1.2rem;line-height:1.4;font-size:.95rem}
 .senses li::marker{color:var(--muted);font-size:.8em}
