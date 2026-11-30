@@ -1339,6 +1339,13 @@
         );
       }
 
+      const pageTitle =
+        view === "lesson"
+          ? `John · Lesson ${progress.lessonId}`
+          : view === "eimi"
+            ? "John · εἰμί"
+            : "Reading John";
+
       $root.replaceChildren(
         el(
           "header",
@@ -1346,7 +1353,7 @@
           el(
             "div",
             { class: "page-header-row" },
-            el("h1", null, data.title),
+            el("h1", null, pageTitle),
             view !== "map" ? button({ label: "‹ Contents", variant: "quiet toc-back", onClick: openMap }) : null,
           ),
         ),
