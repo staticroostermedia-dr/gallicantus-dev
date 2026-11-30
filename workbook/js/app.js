@@ -487,6 +487,15 @@
       if (!token) return null;
       const info = E.enrich(token, data.glossParse);
       const tr = translitGreek(info.word);
+      const loose = (s) =>
+        String(s || "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f\u1fbd\u1fbf\u1ffe\u02bc’']/g, "")
+          .toLowerCase()
+          .replace(/ς/g, "σ")
+          .replace(/[^α-ω]/g, "");
+      const showFrom = info.lemma && loose(info.lemma) !== loose(info.word);
+      const metaParts = [info.parse, showFrom ? `from ${info.lemma}` : ""].filter(Boolean);
       return el(
         "div",
         { class: "gloss" },
@@ -500,7 +509,7 @@
             tr ? el("span", { class: "tr" }, tr) : null,
           ),
           el("div", { class: "meaning" }, info.meaning),
-          el("div", { class: "meta" }, `lemma: ${info.lemma}${info.parse ? ` · ${info.parse}` : ""}`),
+          metaParts.length ? el("div", { class: "meta" }, metaParts.join(" · ")) : null,
         ),
         button({ label: "×", variant: "quiet", onClick: () => { opened = null; render(); } }),
       );
