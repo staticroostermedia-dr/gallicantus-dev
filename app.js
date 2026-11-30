@@ -367,60 +367,125 @@
   function paradigm(fd, curMi, curForm) {
     var rows = fd.f.map(function (x) { return { f: x[0], mi: x[1], n: x[2], ref: x[3], p: pcode((MORPH[x[1]] || [''])[0]) }; });
     var curF = norm(curForm);
+    function fmtForms(list) {
+      if (!list || !list.length) return '<span class="cg-empty">—</span>';
+      return list.slice(0, 2).map(function (x) {
+        var r = x.ref.split('|'), isCur = x.mi === curMi && norm(x.f) === curF;
+        return '<a class="pf' + (isCur ? ' cur' : '') + '" href="#/' + r[0] + '/' + r[1] + '/' + r[2] + '" title="' + esc(r[0] + ' ' + r[1] + ':' + r[2]) + '">' + esc(x.f) + '</a>';
+      }).join(' <span class="cg-sep">/</span> ');
+    }
     function cell(list) {
-      if (!list || !list.length) return '<td class="empty">–</td>';
+      if (!list || !list.length) return '<td class="empty">—</td>';
       var cur = list.some(function (x) { return x.mi === curMi && norm(x.f) === curF; });
-      return '<td' + (cur ? ' class="curcell"' : '') + '>' + list.slice(0, 3).map(function (x) {
-        var r = x.ref.split('|');
-        return '<a class="pf' + (x.mi === curMi && norm(x.f) === curF ? ' cur' : '') + '" href="#/' + r[0] + '/' + r[1] + '/' + r[2] + '" title="' + x.n + '× · first at ' + esc(r[0] + ' ' + r[1] + ':' + r[2]) + '">' + esc(x.f) + '<sup>' + x.n + '</sup></a>';
-      }).join(' ') + '</td>';
+      return '<td' + (cur ? ' class="curcell"' : '') + '>' + fmtForms(list) + '</td>';
     }
-    var h = '', verbs = rows.filter(function (x) { return x.p.verb; });
+    function tabbed(panes) {
+      if (!panes.length) return '';
+      if (panes.length === 1) return panes[0].html;
+      var active = 0;
+      panes.forEach(function (p, i) { if (p.hasCur) active = i; });
+      return '<div class="cg-wrap"><div class="cgtabs" role="tablist">' +
+        panes.map(function (p, i) { return '<button type="button" class="cgtab' + (i === active ? ' on' : '') + '" data-cg="' + i + '">' + esc(p.label) + '</button>'; }).join('') +
+        '</div>' +
+        panes.map(function (p, i) { return '<div class="cgpane" data-cg="' + i + '"' + (i === active ? '' : ' hidden') + '>' + p.html + '</div>'; }).join('') +
+        '</div>';
+    }
+    var verbs = rows.filter(function (x) { return x.p.verb; });
     if (verbs.length) {
-      var groups = {}, order = [];
-      verbs.forEach(function (x) {
-        var key = x.p.t + x.p.v + (x.p.m === 'P' ? 'P' : x.p.m === 'N' ? 'N' : 'F');
-        if (!groups[key]) { groups[key] = []; order.push(key); } groups[key].push(x);
-      });
-      var tOrd = 'PIFAXY', vOrd = 'AMEDPON';
-      order.sort(function (a, b) { return tOrd.indexOf(a[0]) - tOrd.indexOf(b[0]) || vOrd.indexOf(a[1]) - vOrd.indexOf(b[1]) || 'FNP'.indexOf(a[2]) - 'FNP'.indexOf(b[2]); });
-      var curKey = order.filter(function (k) { return groups[k].some(function (x) { return x.mi === curMi; }); })[0];
-      if (curKey) order = [curKey].concat(order.filter(function (k) { return k !== curKey; }));
-      order.forEach(function (key) {
-        var list = groups[key], t = TENSE[key[0]], v = VOICE[key[1]], open = list.some(function (x) { return x.mi === curMi; });
-        var title = t + ' ' + v + (key[2] === 'P' ? ' participle' : key[2] === 'N' ? ' infinitive' : '');
-        var tot = list.reduce(function (s, x) { return s + x.n; }, 0), body = '';
-        if (key[2] === 'F') {
-          var moods = ['I', 'S', 'O', 'D'].filter(function (m) { return list.some(function (x) { return x.p.m === m; }); });
-          body = '<table class="pd"><tr><th></th>' + moods.map(function (m) { return '<th>' + MOOD[m].slice(0, 4) + '.</th>'; }).join('') + '</tr>';
-          ['1S', '2S', '3S', '1P', '2P', '3P'].forEach(function (pn) {
-            if (!list.some(function (x) { return x.p.pe + x.p.n === pn; })) return;
-            body += '<tr><th title="' + esc(PN[pn]) + '">' + pn[0] + (pn[1] === 'S' ? ' sg' : ' pl') + '</th>' + moods.map(function (m) {
-              return cell(list.filter(function (x) { return x.p.m === m && x.p.pe + x.p.n === pn; }));
-            }).join('') + '</tr>';
-          });
-          body += '</table>';
-        } else if (key[2] === 'N') {
-          body = '<table class="pd"><tr>' + cell(list) + '</tr></table>';
-        } else body = nounTable(list, cell);
-        h += '<details class="pg"' + (open && !h ? ' open' : '') + '><summary>' + esc(title) + ' <span class="small">' + tot + '×</span></summary>' + body + '</details>';
-      });
-    } else {
-      var nom = rows.filter(function (x) { return x.p.c; });
-      if (nom.length) h = nounTable(nom, cell);
+      function voiceGrid(vrows) {
+        var specs = [
+          ['Indicative Present', function (x) { return x.p.m === 'I' && x.p.t === 'P'; }, 'fin'],
+          ['Indicative Imperfect', function (x) { return x.p.m === 'I' && x.p.t === 'I'; }, 'fin'],
+          ['Indicative Aorist', function (x) { return x.p.m === 'I' && x.p.t === 'A'; }, 'fin'],
+          ['Indicative Future', function (x) { return x.p.m === 'I' && x.p.t === 'F'; }, 'fin'],
+          ['Indicative Perfect', function (x) { return x.p.m === 'I' && x.p.t === 'X'; }, 'fin'],
+          ['Indicative Pluperfect', function (x) { return x.p.m === 'I' && x.p.t === 'Y'; }, 'fin'],
+          ['Subjunctive Present', function (x) { return x.p.m === 'S' && x.p.t === 'P'; }, 'fin'],
+          ['Subjunctive Aorist', function (x) { return x.p.m === 'S' && x.p.t === 'A'; }, 'fin'],
+          ['Subjunctive Perfect', function (x) { return x.p.m === 'S' && x.p.t === 'X'; }, 'fin'],
+          ['Imperative Present', function (x) { return x.p.m === 'D' && x.p.t === 'P'; }, 'imp'],
+          ['Imperative Aorist', function (x) { return x.p.m === 'D' && x.p.t === 'A'; }, 'imp'],
+          ['Imperative Perfect', function (x) { return x.p.m === 'D' && x.p.t === 'X'; }, 'imp'],
+          ['Optative', function (x) { return x.p.m === 'O'; }, 'fin'],
+          ['Infinitive', function (x) { return x.p.m === 'N'; }, 'inf'],
+        ];
+        var cards = [];
+        specs.forEach(function (sp) {
+          var sub = vrows.filter(sp[1]);
+          if (!sub.length) return;
+          var body = '';
+          if (sp[2] === 'inf') {
+            var byT = {};
+            sub.forEach(function (x) { var tn = TENSE[x.p.t] || ''; (byT[tn] = byT[tn] || []).push(x); });
+            body = '<div class="cg-rows">' + Object.keys(byT).map(function (tn) {
+              return '<div class="cg-r"><span class="cg-p">' + esc(tn.slice(0, 4)) + '</span><span class="cg-f">' + fmtForms(byT[tn]) + '</span></div>';
+            }).join('') + '</div>';
+          } else {
+            var pns = sp[2] === 'imp' ? ['2S', '3S', '2P', '3P'] : ['1S', '2S', '3S', '1P', '2P', '3P'];
+            body = '<div class="cg-rows">' + pns.map(function (pn) {
+              var hits = sub.filter(function (x) { return x.p.pe + x.p.n === pn; });
+              var isCur = hits.some(function (x) { return x.mi === curMi && norm(x.f) === curF; });
+              return '<div class="cg-r' + (isCur ? ' cg-cur' : '') + '"><span class="cg-p">' + pn[0] + (pn[1] === 'S' ? 's' : 'p') + '</span><span class="cg-f">' + fmtForms(hits) + '</span></div>';
+            }).join('') + '</div>';
+          }
+          cards.push('<div class="cg-box' + (sp[2] === 'inf' ? ' cg-inf' : '') + '"><div class="cg-hd">' + esc(sp[0]) + '</div>' + body + '</div>');
+        });
+        return '<div class="cg-grid">' + cards.join('') + '</div>';
+      }
+      function partGrid(prows) {
+        var groups = {}, order = [];
+        prows.forEach(function (x) {
+          var k = x.p.t + x.p.v;
+          if (!groups[k]) { groups[k] = []; order.push(k); }
+          groups[k].push(x);
+        });
+        var tOrd = 'PAFXIY', vOrd = 'AMEDPON';
+        order.sort(function (a, b) { return tOrd.indexOf(a[0]) - tOrd.indexOf(b[0]) || vOrd.indexOf(a[1]) - vOrd.indexOf(b[1]); });
+        return order.map(function (k) {
+          var title = (TENSE[k[0]] || '') + ' ' + (VOICE[k[1]] || '');
+          return '<div class="cg-box cg-full"><div class="cg-hd">' + esc(title) + '</div>' + nounTable(groups[k], cell) + '</div>';
+        }).join('');
+      }
+      var act = verbs.filter(function (x) { return x.p.m !== 'P' && x.p.v === 'A'; });
+      var mp = verbs.filter(function (x) { return x.p.m !== 'P' && x.p.v !== 'A'; });
+      var pt = verbs.filter(function (x) { return x.p.m === 'P'; });
+      var panes = [];
+      if (act.length) panes.push({ label: 'Active', hasCur: act.some(function (x) { return x.mi === curMi; }), html: voiceGrid(act) });
+      if (mp.length) panes.push({ label: 'Middle / Passive', hasCur: mp.some(function (x) { return x.mi === curMi; }), html: voiceGrid(mp) });
+      if (pt.length) panes.push({ label: 'Participle', hasCur: pt.some(function (x) { return x.mi === curMi; }), html: partGrid(pt) });
+      return tabbed(panes);
     }
-    return h;
+    var nom = rows.filter(function (x) { return x.p.c; });
+    if (!nom.length) return '';
+    var genders = ['M', 'F', 'N'].filter(function (g) { return nom.some(function (x) { return x.p.g === g; }); });
+    if (genders.length > 1) {
+      var gNames = { M: 'Masculine', F: 'Feminine', N: 'Neuter' };
+      return tabbed(genders.map(function (g) {
+        var sub = nom.filter(function (x) { return x.p.g === g; });
+        return { label: gNames[g], hasCur: sub.some(function (x) { return x.mi === curMi; }), html: '<div class="cg-box cg-full">' + nounTable(sub, cell, true) + '</div>' };
+      }));
+    }
+    return '<div class="cg-box cg-full">' + nounTable(nom, cell, true) + '</div>';
   }
-  function nounTable(list, cell) {
+  function nounTable(list, cell, simpleCols) {
     var cols = [];
-    ['S', 'P', 'D'].forEach(function (n) {
-      ['M', 'F', 'N', ''].forEach(function (g) { if (list.some(function (x) { return x.p.n === n && (x.p.g || '') === g; })) cols.push(n + g); });
-    });
+    if (simpleCols) {
+      ['S', 'P', 'D'].forEach(function (n) { if (list.some(function (x) { return x.p.n === n; })) cols.push(n); });
+    } else {
+      ['S', 'P', 'D'].forEach(function (n) {
+        ['M', 'F', 'N', ''].forEach(function (g) { if (list.some(function (x) { return x.p.n === n && (x.p.g || '') === g; })) cols.push(n + g); });
+      });
+    }
     var cases = ['N', 'G', 'D', 'A', 'V'].filter(function (c) { return list.some(function (x) { return x.p.c === c; }); });
     if (!cols.length) return '';
-    var h = '<table class="pd"><tr><th></th>' + cols.map(function (c) { return '<th>' + (c[0] === 'S' ? 'sg' : c[0] === 'P' ? 'pl' : 'du') + (c[1] ? ' ' + c[1].toLowerCase() : '') + '</th>'; }).join('') + '</tr>';
+    var nLab = { S: 'Singular', P: 'Plural', D: 'Dual' };
+    var h = '<table class="pd"><tr><th></th>' + cols.map(function (c) {
+      return '<th>' + (simpleCols ? nLab[c] : (c[0] === 'S' ? 'sg' : c[0] === 'P' ? 'pl' : 'du') + (c[1] ? ' ' + c[1].toLowerCase() : '')) + '</th>';
+    }).join('') + '</tr>';
     cases.forEach(function (c) {
-      h += '<tr><th>' + CASE[c].slice(0, 3) + '.</th>' + cols.map(function (col) { return cell(list.filter(function (x) { return x.p.c === c && x.p.n === col[0] && (x.p.g || '') === (col[1] || ''); })); }).join('') + '</tr>';
+      h += '<tr><th>' + CASE[c].slice(0, 3) + '.</th>' + cols.map(function (col) {
+        return cell(list.filter(function (x) { return x.p.c === c && x.p.n === col[0] && (simpleCols || (x.p.g || '') === (col[1] || '')); }));
+      }).join('') + '</tr>';
     });
     return h + '</table>';
   }
@@ -530,6 +595,13 @@
       }
       var cw = e.target.closest('.cxw'); if (cw) { showWord(cw.dataset.f, cw.dataset.l, 0, ref, null, wi, false, true); return; }
       var tb = e.target.closest('.tab'); if (tb) { showTab(+tb.dataset.i); return; }
+      var cg = e.target.closest('.cgtab');
+      if (cg) {
+        var wrap = cg.closest('.cg-wrap'), idx = cg.dataset.cg;
+        wrap.querySelectorAll('.cgtab').forEach(function (b) { b.classList.toggle('on', b.dataset.cg === idx); });
+        wrap.querySelectorAll('.cgpane').forEach(function (p) { p.hidden = p.dataset.cg !== idx; });
+        return;
+      }
       var rc = e.target.closest('.rc[data-n]');
       if (rc) { var o = $('#refOpen'); if (!o.hidden && o.dataset.n === rc.dataset.n) { o.hidden = true; return; } o.dataset.n = rc.dataset.n; o.innerHTML = rc.dataset.line; o.hidden = false; }
     };
