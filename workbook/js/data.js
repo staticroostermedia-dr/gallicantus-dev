@@ -1294,48 +1294,60 @@ window.GALLICANTUS_DATA = {
       ],
       "words": [
         [
-          "Ἐν / ἐν",
-          "in"
+          "ἡ ἀρχή",
+          "the beginning"
         ],
         [
           "ἀρχῇ",
-          "beginning (dative of ἀρχή)"
+          "in beginning"
+        ],
+        [
+          "εἰμί",
+          "I am"
+        ],
+        [
+          "ἐν",
+          "in"
         ],
         [
           "ἦν",
-          "was"
+          "he was"
         ],
         [
-          "ὁ",
-          "the (subject form)"
-        ],
-        [
-          "λόγος",
-          "word"
+          "ὁ θεός",
+          "the God"
         ],
         [
           "καί",
-          "and (written καὶ in the sentence)"
+          "and"
         ],
         [
-          "πρός",
-          "with, toward (written πρὸς)"
+          "ὁ λόγος",
+          "the word"
         ],
         [
-          "τόν",
-          "the (object form, written τὸν)"
-        ],
-        [
-          "θεόν",
-          "God (object)"
-        ],
-        [
-          "θεός",
-          "God (predicate, written θεὸς)"
+          "ὁ (m.), ἡ (f.), τό (n.)",
+          "the"
         ],
         [
           "οὗτος",
-          "this one, he (the Word)"
+          "this (nom. masc.)"
+        ],
+        [
+          "ὁ λόγος οὗτος",
+          "this word"
+        ],
+        [
+          "οὗτος ὁ λόγος",
+          "this word"
+        ],
+        [
+          "πρός",
+          "with"
+        ],
+        [
+          "τόν",
+          "the (acc. masc.)"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -1861,56 +1873,68 @@ window.GALLICANTUS_DATA = {
       ],
       "words": [
         [
-          "πάντα",
-          "all things (nominative plural neuter)"
+          "ἄνθρωπος, ὁ",
+          "man"
         ],
         [
-          "διά / διʼ",
-          "through (with the genitive)"
+          "αὐτοῦ, αὐτῷ",
+          "of him, to him"
         ],
         [
-          "αὐτοῦ",
-          "of him, him (genitive)"
+          "αὐτόν",
+          "him"
         ],
         [
-          "ἐγένετο",
-          "became, was made"
+          "αὐτήν",
+          "her"
         ],
         [
-          "χωρίς",
-          "apart from, without (with the genitive)"
+          "αὐτό",
+          "it"
+        ],
+        [
+          "διά",
+          "through"
+        ],
+        [
+          "εἷς, μία, ἕν",
+          "one"
+        ],
+        [
+          "ζωή, ἡ",
+          "life"
         ],
         [
           "οὐδέ",
-          "not even"
+          "not"
         ],
         [
-          "ἕν",
-          "one thing"
+          "ὅς, ἥ, ὅ",
+          "who, which"
         ],
         [
-          "ὅ / ὃ",
-          "which, that which"
+          "πάντα",
+          "all things"
         ],
         [
-          "γέγονεν",
-          "has been made, has become"
+          "πάντες",
+          "all (men)"
         ],
         [
-          "ζωή",
-          "life"
+          "τῶν",
+          "of the (plur.)"
         ],
         [
           "φῶς, τό",
           "light"
         ],
         [
-          "ἄνθρωπος, ὁ",
-          "man, person"
+          "χωρίς",
+          "apart from"
         ],
         [
-          "τῶν ἀνθρώπων",
-          "of men, of people"
+          "οὗτος ὁ ἄνθρωπος",
+          "this man"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -2467,6 +2491,32 @@ window.GALLICANTUS_DATA = {
           "yes": "Yes. ἄνθρωπος γίνεται, ἄνθρωπος ἐγένετο, ἄνθρωπος γέγονεν.",
           "no": "Order: ἄνθρωπος γίνεται, ἄνθρωπος ἐγένετο, ἄνθρωπος γέγονεν."
         }
+      ],
+      "phrases": [
+        [
+          "γίνομαι",
+          "I am, become, am made"
+        ],
+        [
+          "γίνεται",
+          "he is, becomes, is made"
+        ],
+        [
+          "ἐγενόμην",
+          "I became, was made"
+        ],
+        [
+          "ἐγένετο",
+          "he became, was made"
+        ],
+        [
+          "γέγονα",
+          "I have become, been made"
+        ],
+        [
+          "γέγονε(ν)",
+          "he (it) has become, been made"
+        ]
       ]
     },
     "3": {
@@ -2592,56 +2642,44 @@ window.GALLICANTUS_DATA = {
       ],
       "words": [
         [
-          "φαίνω",
-          "I shine"
-        ],
-        [
-          "σκοτία, ἡ",
-          "darkness"
-        ],
-        [
-          "τῇ σκοτίᾳ",
-          "in the darkness (dative)"
-        ],
-        [
-          "καταλαμβάνω",
-          "I take hold of"
-        ],
-        [
-          "κατέλαβεν",
-          "took hold of"
-        ],
-        [
-          "ἄνθρωπος, ὁ",
-          "man, person"
-        ],
-        [
-          "ἀποστέλλω",
-          "I send forth"
-        ],
-        [
-          "ἀπεσταλμένος",
-          "having been sent"
-        ],
-        [
-          "παρά",
-          "from (with the genitive)"
-        ],
-        [
-          "ὄνομα, τό",
-          "name"
-        ],
-        [
-          "Ἰωάννης, ὁ",
+          "Ἰωάννης, -ου, ὁ",
           "John"
         ],
         [
-          "πιστεύω",
-          "I believe"
+          "λαμβάνω",
+          "I take, receive"
+        ],
+        [
+          "κατα-λαμβάνω",
+          "I grasp, apprehend"
+        ],
+        [
+          "ὄνομα, -τος, τό",
+          "name"
         ],
         [
           "οὐ",
-          "not"
+          "no, not"
+        ],
+        [
+          "παρά",
+          "with gen., from (indicates source)"
+        ],
+        [
+          "σκοτία, -ας, ἡ",
+          "darkness"
+        ],
+        [
+          "στέλλω",
+          "I send, set"
+        ],
+        [
+          "ἀπο-στέλλω",
+          "I send forth"
+        ],
+        [
+          "φαίνω",
+          "I shine"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -3229,6 +3267,32 @@ window.GALLICANTUS_DATA = {
             ]
           ]
         }
+      ],
+      "phrases": [
+        [
+          "πιστεύω, πιστεύεις, πιστεύει",
+          "I believe, thou believest, he believes"
+        ],
+        [
+          "πιστεύομεν, πιστεύετε, πιστεύουσι(ν)",
+          "we believe, you believe, they believe"
+        ],
+        [
+          "ἔλαβον, ἔλαβες, ἔλαβε(ν)",
+          "I took, thou tookest, he took"
+        ],
+        [
+          "ἐλάβομεν, ἐλάβετε, ἔλαβον",
+          "we took, you took, they took"
+        ],
+        [
+          "ἐγενόμην, ἐγένου, ἐγένετο",
+          "I was/became, thou wast, he was"
+        ],
+        [
+          "ἐγενόμεθα, ἐγένεσθε, ἐγένοντο",
+          "we were, you were, they were"
+        ]
       ]
     },
     "4": {
@@ -3374,8 +3438,12 @@ window.GALLICANTUS_DATA = {
       ],
       "words": [
         [
-          "οὗτος",
-          "this one (near)"
+          "ἀλλά",
+          "but"
+        ],
+        [
+          "εἰς",
+          "for, into, unto"
         ],
         [
           "ἐκεῖνος",
@@ -3386,39 +3454,43 @@ window.GALLICANTUS_DATA = {
           "I come"
         ],
         [
-          "ἦλθεν",
-          "he came"
+          "ἵνα",
+          "that"
         ],
         [
-          "εἰς",
-          "into, for, unto (with the accusative)"
-        ],
-        [
-          "μαρτυρία, ἡ",
+          "μαρτυρία, -ας, ἡ",
           "witness, testimony"
         ],
         [
-          "μαρτυρέω",
-          "I bear witness"
+          "μαρτυρέω, -ῶ",
+          "I witness"
         ],
         [
-          "ἵνα",
-          "in order that (with the subjunctive)"
+          "οὐ, οὐκ",
+          "not"
         ],
         [
-          "περί",
-          "concerning (with the genitive)"
+          "οὗτος",
+          "this (near)"
         ],
         [
           "πᾶς, πᾶσα, πᾶν",
-          "all, every"
+          "all, every (sing.)"
         ],
         [
-          "ἀλλά / ἀλλʼ",
-          "but"
+          "πάντες, πᾶσαι, πάντα",
+          "all (plur.)"
         ],
         [
-          "φῶς, τό",
+          "περί",
+          "concerning (gen.), around (acc.)"
+        ],
+        [
+          "πιστεύω",
+          "I believe"
+        ],
+        [
+          "φῶς, φωτός, τό",
           "light"
         ]
       ],
@@ -3434,6 +3506,30 @@ window.GALLICANTUS_DATA = {
         [
           "τοῦτο τὸ φῶς",
           "this light"
+        ],
+        [
+          "οὗτος, αὕτη, τοῦτο",
+          "this (near)"
+        ],
+        [
+          "ἦλθεν",
+          "he came (2 aor.)"
+        ],
+        [
+          "μαρτυρήσω",
+          "I might witness (1 aor. subj.)"
+        ],
+        [
+          "πιστεύσω",
+          "I might believe"
+        ],
+        [
+          "ἐπίστευσα",
+          "I believed"
+        ],
+        [
+          "γινώσκω",
+          "I know"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -4213,14 +4309,14 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "γινώσκω",
-          "I know (aorist ἔγνω, he knew)"
+          "I know"
         ],
         [
           "ἐρχόμενος, -η, -ον",
           "coming"
         ],
         [
-          "ἴδιος, -α, -ον",
+          "ἴδιος, ἰδία, ἴδιον",
           "one’s own"
         ],
         [
@@ -4232,20 +4328,12 @@ window.GALLICANTUS_DATA = {
           "who, which"
         ],
         [
-          "παραλαμβάνω",
-          "I take to myself, receive (aorist παρέλαβον)"
+          "παρα-λαμβάνω",
+          "I take to myself, receive"
         ],
         [
           "φωτίζω",
           "I give light"
-        ],
-        [
-          "τὰ ἴδια",
-          "his own things, his own place"
-        ],
-        [
-          "οἱ ἴδιοι",
-          "his own people"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -4771,6 +4859,16 @@ window.GALLICANTUS_DATA = {
             ]
           ]
         }
+      ],
+      "phrases": [
+        [
+          "τὸ φῶς τὸ ἀληθινόν / τὸ ἀληθινὸν φῶς",
+          "the true light (attributive position)"
+        ],
+        [
+          "ἀληθινὸν τὸ φῶς / τὸ φῶς ἀληθινόν",
+          "the light is true (predicate position)"
+        ]
       ]
     },
     "6": {
@@ -4957,23 +5055,23 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "ἀνήρ, ἀνδρός, ὁ",
-          "man, a male person"
+          "man"
         ],
         [
-          "γεννάω",
-          "I beget (aorist passive ἐγεννήθησαν, they were begotten)"
+          "γεννάω, -ῶ",
+          "I beget"
         ],
         [
           "δέ",
-          "but, and (weaker than ἀλλά; not first in its clause)"
+          "but, moreover"
         ],
         [
           "δίδωμι",
-          "I give (aorist ἔδωκεν, he gave)"
+          "I give"
         ],
         [
           "ἐξουσία, -ας, ἡ",
-          "power, right, authority"
+          "power"
         ],
         [
           "θέλημα, θελήματος, τό",
@@ -4993,11 +5091,7 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "τέκνον, -ου, τό",
-          "child (plural τέκνα)"
-        ],
-        [
-          "γενέσθαι",
-          "to become (aorist infinitive of γίνομαι)"
+          "child"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -5818,7 +5912,7 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "ἡμῖν",
-          "to us, among us"
+          "to us"
         ],
         [
           "ἡμῶν",
@@ -5826,15 +5920,15 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "θεάομαι",
-          "I behold, look upon (aorist ἐθεασάμεθα)"
+          "I behold, look upon"
         ],
         [
           "κράζω",
-          "I cry aloud (perfect κέκραγεν)"
+          "I cry aloud"
         ],
         [
           "λέγω",
-          "I say (participle λέγων, saying)"
+          "I say"
         ],
         [
           "μονογενής, -ές",
@@ -5849,16 +5943,12 @@ window.GALLICANTUS_DATA = {
           "full"
         ],
         [
-          "σκηνόω",
-          "I dwell (aorist ἐσκήνωσεν)"
+          "σκηνόω, -ῶ",
+          "I dwell"
         ],
         [
           "χάρις, χάριτος, ἡ",
           "grace"
-        ],
-        [
-          "σάρξ, σαρκός, ἡ",
-          "flesh"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -6676,15 +6766,15 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "εἰπών",
-          "having said (2 aorist participle)"
+          "having said"
         ],
         [
           "ἔμπροσθεν",
-          "before (used as a preposition with the genitive)"
+          "before"
         ],
         [
-          "μου",
-          "my, of me (enclitic)"
+          "μοῦ",
+          "my"
         ],
         [
           "Μωϋσῆς, -έως",
@@ -6696,35 +6786,19 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "ὀπίσω",
-          "after (used as a preposition with the genitive)"
+          "after"
         ],
         [
           "ὅτι",
           "for, because"
         ],
         [
-          "πλήρωμα, -ατος, τό",
+          "πλήρωμα, -τος, τό",
           "fullness"
         ],
         [
           "πρῶτος, -η, -ον",
           "first"
-        ],
-        [
-          "ἀντί",
-          "instead of, in place of (always with the genitive)"
-        ],
-        [
-          "Ἰησοῦς",
-          "Jesus (genitive Ἰησοῦ)"
-        ],
-        [
-          "Χριστός, ὁ",
-          "Christ"
-        ],
-        [
-          "χάρις, χάριτος, ἡ",
-          "grace (accusative often χάριν)"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -7489,12 +7563,16 @@ window.GALLICANTUS_DATA = {
           "I lead out, declare"
         ],
         [
-          "ἐρωτάω",
+          "ἐρωτάω, -ῶ",
           "I ask"
         ],
         [
           "ἑώρακεν",
-          "he has seen (perfect of ὁράω)"
+          "he has seen"
+        ],
+        [
+          "ἡγέομαι",
+          "I lead, rule"
         ],
         [
           "ἱερεύς, -έως, ὁ",
@@ -7505,7 +7583,7 @@ window.GALLICANTUS_DATA = {
           "bosom"
         ],
         [
-          "ὁράω",
+          "ὁράω, -ῶ",
           "I see"
         ],
         [
@@ -7521,8 +7599,8 @@ window.GALLICANTUS_DATA = {
           "at any time"
         ],
         [
-          "τίς, τί",
-          "who? which? what?"
+          "τίς, τίς, τί",
+          "who? which?"
         ],
         [
           "υἱός, -οῦ, ὁ",
@@ -7530,23 +7608,7 @@ window.GALLICANTUS_DATA = {
         ],
         [
           "ὤν",
-          "being (present participle of εἰμί)"
-        ],
-        [
-          "Ἰουδαῖος, ὁ",
-          "a Jew"
-        ],
-        [
-          "Ἱεροσόλυμα, τά",
-          "Jerusalem (in John, a neuter plural)"
-        ],
-        [
-          "Λευίτης, ὁ",
-          "a Levite"
-        ],
-        [
-          "σύ",
-          "you (singular)"
+          "being"
         ]
       ],
       "patternHeading": "Key Patterns",
@@ -9450,164 +9512,372 @@ window.GALLICANTUS_DATA = {
       ],
       "words": [
         [
-          "Ἐν / ἐν",
-          "in"
-        ],
-        [
-          "ἀρχῇ",
-          "beginning (dative of ἀρχή)"
-        ],
-        [
-          "ἦν",
-          "was"
-        ],
-        [
-          "ὁ",
-          "the (subject form)"
-        ],
-        [
-          "λόγος",
-          "word"
-        ],
-        [
-          "καί",
-          "and (written καὶ in the sentence)"
-        ],
-        [
-          "πρός",
-          "with, toward (written πρὸς)"
-        ],
-        [
-          "τόν",
-          "the (object form, written τὸν)"
-        ],
-        [
-          "θεόν",
-          "God (object)"
-        ],
-        [
-          "θεός",
-          "God (predicate, written θεὸς)"
-        ],
-        [
-          "οὗτος",
-          "this one, he (the Word)"
-        ],
-        [
-          "πάντα",
-          "all things (nominative plural neuter)"
-        ],
-        [
-          "διά / διʼ",
-          "through (with the genitive)"
-        ],
-        [
-          "αὐτοῦ",
-          "of him, him (genitive)"
-        ],
-        [
-          "ἐγένετο",
-          "became, was made"
-        ],
-        [
-          "χωρίς",
-          "apart from, without (with the genitive)"
-        ],
-        [
-          "οὐδέ",
-          "not even"
-        ],
-        [
-          "ἕν",
-          "one thing"
-        ],
-        [
-          "ὅ / ὃ",
-          "which, that which"
-        ],
-        [
-          "γέγονεν",
-          "has been made, has become"
-        ],
-        [
-          "ζωή",
-          "life"
-        ],
-        [
-          "φῶς, τό",
-          "light"
-        ],
-        [
-          "ἄνθρωπος, ὁ",
-          "man, person"
-        ],
-        [
-          "τῶν ἀνθρώπων",
-          "of men, of people"
-        ],
-        [
-          "φαίνω",
-          "I shine"
-        ],
-        [
-          "σκοτία, ἡ",
-          "darkness"
-        ],
-        [
-          "τῇ σκοτίᾳ",
-          "in the darkness (dative)"
-        ],
-        [
-          "καταλαμβάνω",
-          "I take hold of"
-        ],
-        [
-          "κατέλαβεν",
-          "took hold of"
-        ],
-        [
-          "ἀποστέλλω",
+          "ἀπο-στέλλω",
           "I send forth"
         ],
         [
-          "ἀπεσταλμένος",
-          "having been sent"
+          "γεννάω, -ῶ",
+          "I beget"
         ],
         [
-          "παρά",
-          "from (with the genitive)"
+          "γίνομαι",
+          "I become, am made"
         ],
         [
-          "ὄνομα, τό",
-          "name"
+          "γινώσκω",
+          "I know"
         ],
         [
-          "Ἰωάννης, ὁ",
-          "John"
+          "δίδωμι",
+          "I give"
         ],
         [
-          "πιστεύω",
-          "I believe"
+          "εἰμί",
+          "I am"
         ],
         [
-          "οὐ",
-          "not"
-        ],
-        [
-          "ἐκεῖνος",
-          "that one (yonder)"
+          "εἶπον",
+          "I said"
         ],
         [
           "ἔρχομαι",
           "I come"
         ],
         [
-          "ἦλθεν",
-          "he came"
+          "ἐρωτάω, -ῶ",
+          "I ask"
+        ],
+        [
+          "θεάομαι",
+          "I behold, look upon"
+        ],
+        [
+          "ἡγέομαι",
+          "I lead, rule"
+        ],
+        [
+          "ἐξηγέομαι",
+          "I lead out, declare"
+        ],
+        [
+          "κράζω",
+          "I cry aloud"
+        ],
+        [
+          "λαμβάνω",
+          "I take, receive"
+        ],
+        [
+          "κατα-λαμβάνω",
+          "I grasp, apprehend"
+        ],
+        [
+          "παρα-λαμβάνω",
+          "I take to myself, receive"
+        ],
+        [
+          "λέγω",
+          "I say"
+        ],
+        [
+          "μαρτυρέω, -ῶ",
+          "I witness"
+        ],
+        [
+          "ὁράω, -ῶ",
+          "I see"
+        ],
+        [
+          "πιστεύω",
+          "I believe"
+        ],
+        [
+          "σκηνόω, -ῶ",
+          "I dwell"
+        ],
+        [
+          "φαίνω",
+          "I shine"
+        ],
+        [
+          "φωτίζω",
+          "I give light"
+        ],
+        [
+          "τὸ αἷμα",
+          "blood"
+        ],
+        [
+          "ἡ ἀλήθεια",
+          "truth"
+        ],
+        [
+          "ὁ ἄνθρωπος",
+          "man"
+        ],
+        [
+          "ὁ ἀνήρ",
+          "man"
+        ],
+        [
+          "ἡ ἀρχή",
+          "beginning"
+        ],
+        [
+          "ἡ δόξα",
+          "glory"
+        ],
+        [
+          "ἡ ἐξουσία",
+          "power"
+        ],
+        [
+          "τὸ θέλημα",
+          "will"
+        ],
+        [
+          "ὁ θεός",
+          "God"
+        ],
+        [
+          "ἡ ζωή",
+          "life"
+        ],
+        [
+          "ὁ ἱερεύς",
+          "priest"
+        ],
+        [
+          "τὰ Ἱεροσόλυμα",
+          "Jerusalem"
+        ],
+        [
+          "ὁ Ἰησοῦς",
+          "Jesus"
+        ],
+        [
+          "ὁ Ἰουδαῖος",
+          "Jew"
+        ],
+        [
+          "ὁ Ἰωάννης",
+          "John"
+        ],
+        [
+          "ὁ κόλπος",
+          "bosom"
+        ],
+        [
+          "ὁ κόσμος",
+          "world"
+        ],
+        [
+          "ὁ Λευίτης",
+          "Levite"
+        ],
+        [
+          "ὁ λόγος",
+          "word"
+        ],
+        [
+          "ἡ μαρτυρία",
+          "witness, testimony"
+        ],
+        [
+          "ὁ Μωϋσῆς",
+          "Moses"
+        ],
+        [
+          "ὁ νόμος",
+          "law"
+        ],
+        [
+          "τὸ ὄνομα",
+          "name"
+        ],
+        [
+          "ὁ πατήρ",
+          "father"
+        ],
+        [
+          "τὸ πλήρωμα",
+          "fullness"
+        ],
+        [
+          "ἡ σάρξ",
+          "flesh"
+        ],
+        [
+          "ἡ σκοτία",
+          "darkness"
+        ],
+        [
+          "τὸ τέκνον",
+          "child"
+        ],
+        [
+          "ὁ υἱός",
+          "son"
+        ],
+        [
+          "τὸ φῶς",
+          "light"
+        ],
+        [
+          "ἡ χάρις",
+          "grace"
+        ],
+        [
+          "ὁ Χριστός",
+          "Christ"
+        ],
+        [
+          "ἀληθινός",
+          "true, genuine"
+        ],
+        [
+          "εἷς",
+          "one"
+        ],
+        [
+          "ἴδιος",
+          "one’s own"
+        ],
+        [
+          "ὁ, ἡ, τό",
+          "the"
+        ],
+        [
+          "μονογενής",
+          "only-begotten"
+        ],
+        [
+          "οὐδείς",
+          "no one"
+        ],
+        [
+          "πᾶς",
+          "all, every"
+        ],
+        [
+          "πλήρης",
+          "full"
+        ],
+        [
+          "πρῶτος",
+          "first"
+        ],
+        [
+          "αὐτός",
+          "he, she, it"
+        ],
+        [
+          "ἐγώ",
+          "I"
+        ],
+        [
+          "ἐκεῖνος",
+          "that one"
+        ],
+        [
+          "ὅς, ἥ, ὅ",
+          "who, which"
+        ],
+        [
+          "ὅσος",
+          "as many as"
+        ],
+        [
+          "οὗτος",
+          "this"
+        ],
+        [
+          "σύ",
+          "you (sg.)"
+        ],
+        [
+          "τίς",
+          "who? which?"
+        ],
+        [
+          "διά",
+          "through"
         ],
         [
           "εἰς",
-          "into, for, unto (with the accusative)"
+          "into, for"
+        ],
+        [
+          "ἐκ",
+          "out of, from"
+        ],
+        [
+          "ἔμπροσθεν",
+          "before"
+        ],
+        [
+          "ἐν",
+          "in"
+        ],
+        [
+          "ὀπίσω",
+          "after"
+        ],
+        [
+          "παρά",
+          "from"
+        ],
+        [
+          "περί",
+          "concerning"
+        ],
+        [
+          "πρός",
+          "with, toward"
+        ],
+        [
+          "χωρίς",
+          "apart from"
+        ],
+        [
+          "ὅτε",
+          "when"
+        ],
+        [
+          "οὐ",
+          "not"
+        ],
+        [
+          "οὐδέ",
+          "not even"
+        ],
+        [
+          "πώποτε",
+          "at any time"
+        ],
+        [
+          "ὡς",
+          "as"
+        ],
+        [
+          "ἀλλά",
+          "but"
+        ],
+        [
+          "δέ",
+          "but, moreover"
+        ],
+        [
+          "ἵνα",
+          "that"
+        ],
+        [
+          "καί",
+          "and"
+        ],
+        [
+          "ὅτι",
+          "for, because"
         ]
       ],
       "patternHeading": "Review Summary",
