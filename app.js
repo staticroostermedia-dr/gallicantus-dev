@@ -821,7 +821,26 @@
     var appx = lp.length === 3 && KJVAPP[lp[0]], enc = encodeURIComponent;
     if (li != null) document.querySelectorAll('.lw[data-li="' + li + '"]').forEach(function (x) { x.classList.add('same'); });
     var tk = (showWord.tok = {});
-    function open(h) { $('#panelBody').innerHTML = h; $('#panelBody').onclick = null; $('#panel').hidden = false; $('#panel').scrollTop = 0; document.body.classList.add('pop'); }
+    function open(h) {
+      $('#panelBody').innerHTML = h;
+      $('#panelBody').onclick = function (ev) {
+        var lt = ev.target.closest('.ltab');
+        if (lt) {
+          var key = lt.dataset.lt;
+          $('#panelBody').querySelectorAll('.ltab').forEach(function (b) { b.classList.toggle('on', b.dataset.lt === key); });
+          $('#panelBody').querySelectorAll('.lpane').forEach(function (p) { p.hidden = p.dataset.lt !== key; });
+          return;
+        }
+        var cg = ev.target.closest('.cgtab');
+        if (cg) {
+          var wrap = cg.closest('.cg-wrap'), idx = cg.dataset.cg;
+          wrap.querySelectorAll('.cgtab').forEach(function (b) { b.classList.toggle('on', b.dataset.cg === idx); });
+          wrap.querySelectorAll('.cgpane').forEach(function (p) { p.hidden = p.dataset.cg !== idx; });
+          return;
+        }
+      };
+      $('#panel').hidden = false; $('#panel').scrollTop = 0; document.body.classList.add('pop');
+    }
     /* Latin pass v2 fill: meaning from context / name in its KJV spelling / quæ; 'l' rows use the dictionary meaning below */
     function fillLine(f) {
       if (!f || f[0] === 'l') return '';
@@ -859,15 +878,152 @@
             : mean ? '<div class="sdef">' + esc(mean) + ' <span class="gsrc">' + (ls[2] === 1 ? 'hand-checked' : ls[2] === 2 ? 'Whitaker’s Words' : 'Lewis &amp; Short') + '</span></div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
-          '<div class="row" id="letyRow" hidden></div>' +
-          '<div class="row" id="ldescRow" hidden></div>' +
-          '<div class="row"><a class="rc" href="#/search?lat=' + li + '">All occurrences</a></div>' +
-          '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
-          '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div></div>');
+          '<div class="tabs" id="lmtabs" hidden></div>' +
+          '<div class="lpane" data-lt="info">' +
+            '<div class="row" id="letyRow" hidden></div>' +
+            '<div class="row" id="ldescRow" hidden></div>' +
+            '<div class="row"><a class="rc" href="#/search?lat=' + li + '">All occurrences</a></div>' +
+            '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
+            '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div>' +
+          '</div>' +
+          '<div class="lpane" data-lt="chart" id="lchartPane" hidden></div></div>');
         onceGet('data/letym/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) etymRow($('#letyRow'), d && d[li]); });
         onceGet('data/ldesc/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) descRow($('#ldescRow'), d && d[li]); });
+        onceGet('data/lforms/' + Math.floor(li / 500) + '.json').then(function (d) {
+          if (showWord.tok !== tk || !d || !d[li]) return;
+          var chart = latinParadigm(d[li], mi, form, X[1]);
+          if (!chart) return;
+          var label = (X[1] === 'VERB' || X[1] === 'AUX') ? 'Conjugation' : 'Declension';
+          $('#lchartPane').innerHTML = chart;
+          $('#lmtabs').innerHTML = '<button type="button" class="tab ltab on" data-lt="info">Overview</button><button type="button" class="tab ltab tab-conj" data-lt="chart">' + label + '</button>';
+          $('#lmtabs').hidden = false;
+        });
       });
     });
+  }
+  /* Latin conjugation / declension chart (Cactus2000-style Voice/Gender-tabbed 2-column grid from data/lforms) */
+  function latinParadigm(list, curMi, curForm, lemmaPos) {
+    if (!list || !list.length) return '';
+    var curF = lnorm(curForm || '');
+    var rows = list.map(function (x) {
+      var code = LATMORPH[x[1]] || '', parts = code.split('|'), f = { pos: parts[0] };
+      parts.slice(1).forEach(function (kv) { var a = kv.split('='); f[a[0]] = a[1]; });
+      return { f: x[0], mi: x[1], n: x[2], ref: x[3], p: f };
+    });
+    function refHref(ref) {
+      var r = (ref || '').split('|'), k = r.length === 3 ? vulKey(r[0], r[1], r[2]) : null;
+      return k ? '#/' + k + '/L' + r[0] + '_' + r[1] + '_' + r[2] : '#';
+    }
+    function fmtForms(arr) {
+      if (!arr || !arr.length) return '<span class="cg-empty">—</span>';
+      return arr.slice(0, 2).map(function (x) {
+        var isCur = x.mi === curMi && lnorm(x.f) === curF;
+        return '<a class="pf' + (isCur ? ' cur' : '') + '" lang="la" href="' + refHref(x.ref) + '">' + esc(x.f) + '</a>';
+      }).join(' <span class="cg-sep">/</span> ');
+    }
+    function cell(arr) {
+      if (!arr || !arr.length) return '<td class="empty">—</td>';
+      var cur = arr.some(function (x) { return x.mi === curMi && lnorm(x.f) === curF; });
+      return '<td' + (cur ? ' class="curcell"' : '') + '>' + fmtForms(arr) + '</td>';
+    }
+    function tabbed(panes) {
+      if (!panes.length) return '';
+      if (panes.length === 1) return panes[0].html;
+      var active = 0;
+      panes.forEach(function (p, i) { if (p.hasCur) active = i; });
+      return '<div class="cg-wrap"><div class="cgtabs" role="tablist">' +
+        panes.map(function (p, i) { return '<button type="button" class="cgtab' + (i === active ? ' on' : '') + '" data-cg="' + i + '">' + esc(p.label) + '</button>'; }).join('') +
+        '</div>' +
+        panes.map(function (p, i) { return '<div class="cgpane" data-cg="' + i + '"' + (i === active ? '' : ' hidden') + '>' + p.html + '</div>'; }).join('') +
+        '</div>';
+    }
+    function latNounTable(arr) {
+      var nums = ['Sing', 'Plur'].filter(function (n) { return arr.some(function (x) { return x.p.Number === n; }); });
+      var cases = ['Nom', 'Gen', 'Dat', 'Acc', 'Abl', 'Voc'].filter(function (c) { return arr.some(function (x) { return x.p.Case === c; }); });
+      if (!nums.length || !cases.length) return '';
+      var nLab = { Sing: 'Singular', Plur: 'Plural' };
+      var h = '<table class="pd"><tr><th></th>' + nums.map(function (n) { return '<th>' + nLab[n] + '</th>'; }).join('') + '</tr>';
+      cases.forEach(function (c) {
+        h += '<tr><th>' + c + '.</th>' + nums.map(function (n) {
+          return cell(arr.filter(function (x) { return x.p.Case === c && x.p.Number === n; }));
+        }).join('') + '</tr>';
+      });
+      return h + '</table>';
+    }
+    var isVerb = lemmaPos === 'VERB' || lemmaPos === 'AUX' || rows.some(function (x) { return x.p.Mood || x.p.VerbForm; });
+    if (isVerb) {
+      function latTense(p) {
+        if (p.Tense === 'Pres') return 'Pres';
+        if (p.Tense === 'Pqp') return 'Pqp';
+        if (p.Tense === 'Fut') return p.Aspect === 'Perf' ? 'FutP' : 'Fut';
+        if (p.Tense === 'Past') return p.Aspect === 'Imp' ? 'Imp' : 'Perf';
+        return '';
+      }
+      function voiceGrid(vrows) {
+        var specs = [
+          ['Indicative Present', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'Pres'; }, 'fin'],
+          ['Indicative Imperfect', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'Imp'; }, 'fin'],
+          ['Indicative Perfect', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'Perf'; }, 'fin'],
+          ['Indicative Pluperfect', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'Pqp'; }, 'fin'],
+          ['Indicative Future', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'Fut'; }, 'fin'],
+          ['Indicative Future Perfect', function (x) { return x.p.Mood === 'Ind' && latTense(x.p) === 'FutP'; }, 'fin'],
+          ['Subjunctive Present', function (x) { return x.p.Mood === 'Sub' && latTense(x.p) === 'Pres'; }, 'fin'],
+          ['Subjunctive Imperfect', function (x) { return x.p.Mood === 'Sub' && latTense(x.p) === 'Imp'; }, 'fin'],
+          ['Subjunctive Perfect', function (x) { return x.p.Mood === 'Sub' && latTense(x.p) === 'Perf'; }, 'fin'],
+          ['Subjunctive Pluperfect', function (x) { return x.p.Mood === 'Sub' && latTense(x.p) === 'Pqp'; }, 'fin'],
+          ['Imperative', function (x) { return x.p.Mood === 'Imp'; }, 'imp'],
+          ['Infinitive', function (x) { return x.p.VerbForm === 'Inf'; }, 'inf'],
+        ];
+        var cards = [];
+        specs.forEach(function (sp) {
+          var sub = vrows.filter(sp[1]);
+          if (!sub.length) return;
+          var body = '';
+          if (sp[2] === 'inf') {
+            var byT = {};
+            sub.forEach(function (x) { var tn = latTense(x.p) || 'Pres'; (byT[tn] = byT[tn] || []).push(x); });
+            body = '<div class="cg-rows">' + Object.keys(byT).map(function (tn) {
+              return '<div class="cg-r"><span class="cg-p">' + esc(tn) + '</span><span class="cg-f">' + fmtForms(byT[tn]) + '</span></div>';
+            }).join('') + '</div>';
+          } else {
+            var pns = sp[2] === 'imp' ? [['2', 'Sing', '2s'], ['3', 'Sing', '3s'], ['2', 'Plur', '2p'], ['3', 'Plur', '3p']]
+              : [['1', 'Sing', '1s'], ['2', 'Sing', '2s'], ['3', 'Sing', '3s'], ['1', 'Plur', '1p'], ['2', 'Plur', '2p'], ['3', 'Plur', '3p']];
+            body = '<div class="cg-rows">' + pns.map(function (pn) {
+              var hits = sub.filter(function (x) { return x.p.Person === pn[0] && x.p.Number === pn[1]; });
+              var isCur = hits.some(function (x) { return x.mi === curMi && lnorm(x.f) === curF; });
+              return '<div class="cg-r' + (isCur ? ' cg-cur' : '') + '"><span class="cg-p">' + pn[2] + '</span><span class="cg-f">' + fmtForms(hits) + '</span></div>';
+            }).join('') + '</div>';
+          }
+          cards.push('<div class="cg-box"><div class="cg-hd">' + esc(sp[0]) + '</div>' + body + '</div>');
+        });
+        return cards.length ? '<div class="cg-grid">' + cards.join('') + '</div>' : '';
+      }
+      var pt = rows.filter(function (x) { return x.p.VerbForm === 'Part' || x.p.VerbForm === 'Gdv'; });
+      var act = rows.filter(function (x) { return x.p.VerbForm !== 'Part' && x.p.VerbForm !== 'Gdv' && x.p.Voice !== 'Pass'; });
+      var pas = rows.filter(function (x) { return x.p.VerbForm !== 'Part' && x.p.VerbForm !== 'Gdv' && x.p.Voice === 'Pass'; });
+      var panes = [];
+      var actH = act.length ? voiceGrid(act) : '';
+      var pasH = pas.length ? voiceGrid(pas) : '';
+      if (actH) panes.push({ label: 'Active', hasCur: act.some(function (x) { return x.mi === curMi; }), html: actH });
+      if (pasH) panes.push({ label: 'Passive', hasCur: pas.some(function (x) { return x.mi === curMi; }), html: pasH });
+      if (pt.length) {
+        var ptH = latNounTable(pt);
+        if (ptH) panes.push({ label: 'Participle', hasCur: pt.some(function (x) { return x.mi === curMi; }), html: '<div class="cg-box cg-full"><div class="cg-hd">Participle</div>' + ptH + '</div>' });
+      }
+      return tabbed(panes);
+    }
+    var nom = rows.filter(function (x) { return x.p.Case; });
+    if (!nom.length) return '';
+    var genders = ['Masc', 'Fem', 'Neut'].filter(function (g) { return nom.some(function (x) { return x.p.Gender === g; }); });
+    if (genders.length > 1) {
+      var gNames = { Masc: 'Masculine', Fem: 'Feminine', Neut: 'Neuter' };
+      return tabbed(genders.map(function (g) {
+        var sub = nom.filter(function (x) { return x.p.Gender === g; });
+        return { label: gNames[g], hasCur: sub.some(function (x) { return x.mi === curMi; }), html: '<div class="cg-box cg-full">' + latNounTable(sub) + '</div>' };
+      }));
+    }
+    var tbl = latNounTable(nom);
+    return tbl ? '<div class="cg-box cg-full">' + tbl + '</div>' : '';
   }
   /* Etymology: Wiktionary prose (data/etym, data/letym). Long prose folds cleanly behind '+ more'. */
   function etymRow(box, e) {
