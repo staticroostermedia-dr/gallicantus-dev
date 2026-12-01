@@ -574,7 +574,6 @@
       '<div id="more" hidden>' +
       '<div class="tabs" id="mtabs"></div><div id="mbody" class="mbody"></div>' +
       (alts.length ? '<div class="row" id="altRow"><span class="rl">Other meanings</span>' + alts.map(function (x) { return '<div class="alt">' + esc(x[0]) + slab(x[1]) + '</div>'; }).join('') + '</div>' : '') +
-      '<div class="row" id="ntRow" hidden></div>' +
       '<div class="row" id="etyRow" hidden></div>' +
       '<div class="row" id="descRow" hidden></div>' +
       '<div class="row" id="refRow"><span class="rl">Refs</span> <span id="refChips"><a class="rc" href="#/search?lex=' + lid + '" id="freqChip">' + nChap + '× ch.</a></span><div id="refOpen" class="refopen" hidden></div></div>' +
@@ -608,14 +607,6 @@
     var token = (showWord.tok = {}); function alive() { return showWord.tok === token; }
     lxxLine(ref, alive);
     if (!part) cxLine(ref, wi, L, alive);
-    (NTREF ? Promise.resolve(NTREF) : onceGet('data/nt.json').then(function (d) { NTREF = d; return d; })).then(function (d) {
-      var r = alive() && d && d[lid], box = $('#ntRow'); if (!r || !box || alsoHidden(L[0], L[2], M[0])) return;
-      var here = cur.book + ' ' + cur.ch + ':' + ref;
-      box.innerHTML = '<span class="rl">Also in the NT</span> <span class="rv">' + r.slice(1).map(function (x) {
-        var m = /^(\S+) (\d+):(\w+)$/.exec(x); if (!m || !BYID[m[1]] || x === here) return esc(x);
-        return '<a class="also" href="#/' + m[1] + '/' + m[2] + '/' + m[3] + '?lex=' + lid + '">' + esc(x) + '</a>';
-      }).join(' · ') + (r[0] > r.length - 1 ? ' <span class="sub">(' + r[0] + '×)</span>' : '') + '</span>'; box.hidden = false;
-    });
     brentonWord(ref, wi, mi, L[1], alive);
     var TABS = [];
     function showTab(i) {
