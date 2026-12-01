@@ -576,7 +576,6 @@
       (alts.length ? '<div class="row" id="altRow"><span class="rl">Other meanings</span>' + alts.map(function (x) { return '<div class="alt">' + esc(x[0]) + slab(x[1]) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="row" id="etyRow" hidden></div>' +
       '<div class="row" id="descRow" hidden></div>' +
-      '<div class="row" id="refRow"><span class="rl">Refs</span> <span id="refChips"><a class="rc" href="#/search?lex=' + lid + '" id="freqChip">' + nChap + '× ch.</a></span><div id="refOpen" class="refopen" hidden></div></div>' +
       '<div class="row report"><a id="reportLink" target="_blank" rel="noopener" href="https://github.com/drakewing-eng/septuagint-study-bible/issues/new?title=' + enc('Wrong meaning: ' + lemma + ' (' + (cur.book || '') + ' ' + (cur.ch || '') + ':' + (ref || '') + ')') + '">Report a wrong meaning</a></div>' +
       '<div class="links"><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lemma) + '">Logeion</a><a target="_blank" rel="noopener" href="' + lsjUrl + '">LSJ</a>' +
       (st ? '<a target="_blank" rel="noopener" href="https://www.blueletterbible.org/lexicon/' + st.toLowerCase() + '/kjv/tr/0-1/">' + esc(st) + '</a>' : '') +
@@ -630,23 +629,15 @@
           var chartName = p.verb ? 'Conjugation' : p.c ? 'Declension' : 'Forms';
           TABS.push({ key: 'forms', name: chartName, html: tbl, cls: ' tab-conj' });
         }
-        var lx = 0, nt = 0; Object.keys(fd.b).forEach(function (b) { if (BYID[b] && BYID[b].nt) nt += fd.b[b]; else lx += fd.b[b]; });
-        var inNT = BYID[cur.book] && BYID[cur.book].nt;
-        $('#freqChip').textContent = 'All occurrences';
-        $('#freqChip').title = 'List all occurrences in the Bible';
       }
       if (!TABS.length) { $('#mtabs').hidden = true; return; }
       $('#mtabs').innerHTML = TABS.map(function (t, i) { return '<button class="tab' + (t.cls || '') + '" data-i="' + i + '">' + esc(t.name) + '</button>'; }).join('');
       var pref = load('lxx-tab'), i0 = 0; TABS.forEach(function (t, i) { if (t.key === pref) i0 = i; });
       showTab(i0);
-      if (l && l.lit) addRef('lit', 'Lit.', '<span class="small">Earliest LSJ citation:</span> ' + esc(l.lit));
     });
     bucket('etym', lid).then(function (e) { if (alive()) etymRow($('#etyRow'), e); });
     bucket('desc', lid).then(function (d) { if (alive()) descRow($('#descRow'), d); });
-    function addRef(n, label, line) {
-      var c = document.createElement('button'); c.className = 'rc'; c.dataset.n = n; c.dataset.line = line; c.textContent = label;
-      $('#refChips').appendChild(c);
-    }
+    function addRef() {}
     var nk = cur.book + '|' + cur.ch + '|' + ref;
     (NOTES ? Promise.resolve(NOTES) : onceGet('data/notes.json')).then(function (n) {
       if (!alive()) return; NOTES = n || {};
@@ -873,7 +864,6 @@
           '<div class="lpane" data-lt="info">' +
             '<div class="row" id="letyRow" hidden></div>' +
             '<div class="row" id="ldescRow" hidden></div>' +
-            '<div class="row"><a class="rc" href="#/search?lat=' + li + '">All occurrences</a></div>' +
             '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
             '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div>' +
           '</div>' +
