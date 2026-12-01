@@ -1212,27 +1212,58 @@
 
   function search(q, lex, lat) {
     cur = { book: null, ch: null }; $('#locBtn').textContent = 'Search'; document.title = 'Search — ' + APP_NAME;
-    $('#main').innerHTML = '<div class="search"><h1>Search the vocabulary</h1><input id="q" type="search" autocomplete="off" placeholder="Greek or Latin dictionary form, transliteration, or English" value="' + esc(q) + '"><p class="small">Examples: λογος · logos · shepherd · ποιμαινω' + (LATIN ? ' · verbum · pastor' : '') + '</p><div id="results"></div></div>';
+    $('#main').innerHTML = '<div class="search"><h1>Search the vocabulary</h1><input id="q" type="search" autocomplete="off" placeholder="Search Greek, Latin, or English…" value="' + esc(q) + '"><div class="sfilt" role="tablist"><button type="button" class="sfbtn on" data-sf="all">All</button><button type="button" class="sfbtn" data-sf="gk">Greek</button><button type="button" class="sfbtn" data-sf="la">Latin</button></div><div id="results"></div></div>';
+    var sfilt = 'all';
+    document.querySelectorAll('.sfbtn').forEach(function (b) {
+      b.onclick = function () {
+        sfilt = b.dataset.sf;
+        document.querySelectorAll('.sfbtn').forEach(function (x) { x.classList.toggle('on', x.dataset.sf === sfilt); });
+        if (window.__runSearch) window.__runSearch();
+      };
+    });
     Promise.all([LEX ? LEX : get('data/lexicon.json'), COUNTS ? COUNTS : get('data/counts.json'), NTC ? NTC : onceGet('data/ntcounts.json'),
       LATIN ? (LATSEARCH ? LATSEARCH : onceGet('data/latsearch.json')) : null, LATIN ? latLex() : null, onceGet('data/lexhide.json')]).then(function (r) {
       LEX = r[0]; COUNTS = r[1]; NTC = r[2] || {}; LATSEARCH = r[3] || [];
       var hide = (r[5] || []).map(String), keys = Object.keys(LEX).filter(function (k) { return hide.indexOf(k) < 0; }), idx = keys.map(function (k) { return [k, norm(LEX[k][0]), norm(LEX[k][3]), LEX[k][1].toLowerCase(), (LEX[k][8] || []).map(norm)]; });
       var inp = $('#q');
       function run() {
-        var s = norm(inp.value.trim()); if (!s) { $('#results').innerHTML = ''; return; }
-        var greek = /[\u0370-\u03ff\u1f00-\u1fff]/.test(s), hits = [];
-        idx.forEach(function (x) {
-          var sc = greek ? (x[1] === s ? 3 : x[1].indexOf(s) === 0 ? 2 : x[4].some(function (a) { return a.indexOf(s) === 0; }) ? 2 : x[1].indexOf(s) > 0 ? 1 : 0)
-            : (x[2] === s ? 3 : x[2].indexOf(s) === 0 || x[4].some(function (a) { return a.indexOf(s) === 0; }) ? 2 : new RegExp('\\b' + s.replace(/[^a-z ]/g, '')).test(x[3]) ? 1 : 0);
-          if (sc) hits.push([sc, (COUNTS[x[0]] || 0) + (NTC[x[0]] || 0), x[0]]);
-        });
-        hits.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1]; });
-        var gh = hits.slice(0, 80).map(function (hh) { var L = LEX[hh[2]]; return '<a class="res" href="#/search?lex=' + hh[2] + '"><b>' + esc(L[0]) + '</b> <span class="small">' + esc(L[3]) + ' · ' + esc(L[2]) + ' · ' + cnt2(hh[2]) + (L[8] && L[8].length ? ' · also listed as ' + esc(L[8][0]) : '') + (xrefs(L) ? ' · see ' + xrefs(L) : '') + '</span><br>' + esc(L[1]) + '</a>'; }).join('');
-        /* Latin dictionary forms (Vulgate spelling kept; search is normalised: accents, æ/œ, j/i, v/u) */
-        var lh = '', ls = greek || !LATSEARCH.length ? [] : LATSEARCH.filter(function (x) { return x[0].indexOf(lnorm(inp.value.trim())) === 0; }).slice(0, 30);
-        if (ls.length) lh = '<div class="grp">Latin (Vulgate)</div>' + ls.map(function (x) { var X = LATLEX[x[1]] || ['', '']; return '<a class="res lres" href="#/search?lat=' + x[1] + '"><b lang="la">' + esc(X[0]) + '</b> <span class="small">' + esc(UPOS[X[1]] || X[1]) + ' · ' + x[2] + '× Vulgate</span></a>'; }).join('');
-        $('#results').innerHTML = (gh ? (lh ? '<div class="grp">Greek</div>' : '') + gh : '') + lh || '<p class="small">No matches.</p>';
+        var raw = inp.value.trim(), s = norm(raw); if (!s) { $('#results').innerHTML = ''; return; }
+        var greek = /[\u0370-\u03ff\u1f00-\u1fff]/.test(s), sEn = s.replace(/[^a-z ]/g, ''), reEn = sEn ? new RegExp('\\b' + sEn) : null;
+        var gh = '', lh = '';
+        if (sfilt !== 'la') {
+          var hits = [];
+          idx.forEach(function (x) {
+            var sc = greek ? (x[1] === s ? 3 : x[1].indexOf(s) === 0 ? 2 : x[4].some(function (a) { return a.indexOf(s) === 0; }) ? 2 : x[1].indexOf(s) > 0 ? 1 : 0)
+              : (x[2] === s ? 3 : x[2].indexOf(s) === 0 || x[4].some(function (a) { return a.indexOf(s) === 0; }) ? 2 : (reEn && reEn.test(x[3])) ? 1 : 0);
+            if (sc) hits.push([sc, (COUNTS[x[0]] || 0) + (NTC[x[0]] || 0), x[0]]);
+          });
+          hits.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1]; });
+          var gLim = sfilt === 'gk' ? 80 : 30;
+          gh = hits.slice(0, gLim).map(function (hh) {
+            var L = LEX[hh[2]];
+            return '<a class="res" href="#/search?lex=' + hh[2] + '"><b>' + esc(L[0]) + '</b> <span class="small">' + esc(L[3]) + (L[2] ? ' · ' + esc(L[2]) : '') + (xrefs(L) ? ' · see ' + xrefs(L) : '') + '</span><br>' + esc(L[1]) + '</a>';
+          }).join('');
+        }
+        if (sfilt !== 'gk' && !greek && LATSEARCH.length) {
+          var lsKey = lnorm(raw), lhits = [];
+          LATSEARCH.forEach(function (x) {
+            var g = (x[3] || '').toLowerCase();
+            var sc = (lsKey && x[0] === lsKey) ? 3 : (lsKey && x[0].indexOf(lsKey) === 0) ? 2 : (reEn && g && reEn.test(g)) ? 1 : 0;
+            if (sc) lhits.push([sc, x[2] || 0, x]);
+          });
+          lhits.sort(function (a, b) { return b[0] - a[0] || b[1] - a[1]; });
+          var lLim = sfilt === 'la' ? 80 : 30;
+          lh = lhits.slice(0, lLim).map(function (hh) {
+            var x = hh[2], X = LATLEX[x[1]] || ['', ''];
+            return '<a class="res lres" href="#/search?lat=' + x[1] + '"><b lang="la">' + esc(X[0]) + '</b> <span class="small">' + esc(UPOS[X[1]] || X[1]) + '</span>' + (x[3] ? '<br>' + esc(x[3]) : '') + '</a>';
+          }).join('');
+        }
+        var out = '';
+        if (gh) out += (sfilt === 'all' && lh ? '<div class="grp">Greek</div>' : '') + gh;
+        if (lh) out += (sfilt === 'all' && gh ? '<div class="grp">Latin</div>' : '') + lh;
+        $('#results').innerHTML = out || '<p class="small">No matches.</p>';
       }
+      window.__runSearch = run;
       inp.oninput = function () { history.replaceState(null, '', '#/search?q=' + encodeURIComponent(inp.value)); run(); };
       if (lat) showLatOcc(+lat); else if (lex) showOcc(lex); else { run(); inp.focus(); }
     }).catch(fail);
