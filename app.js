@@ -562,9 +562,9 @@
     var posName = (L[2] || M[1].split(':')[0]).replace(/^Verbs$/, 'Verb');
     var st = L[5] && /^G\d+$/.test(L[5]) && +L[5].slice(1) <= 5624 ? L[5] : '';
     var lsjUrl = L[4] ? 'https://www.perseus.tufts.edu/hopper/text?doc=Perseus:text:1999.04.0057:entry=' + enc(L[4]) : 'https://www.perseus.tufts.edu/hopper/searchresults?q=' + enc(lemma);
-    var SRC = { D: 'Dodson', T: 'STEP Bible', W: 'hand-written', L: 'Middle Liddell', X: 'derived meaning', C: 'meaning from context', N: 'name from context' };
+    var SRC = { D: 'Dodson', T: 'STEP Bible', L: 'Middle Liddell' };
     var src = L[6] || '', alts = L[7] || [], fix = src === 'R' && GFIX && GFIX[lid];
-    function slab(c) { return SRC[c] ? ' <span class="gsrc' + (c === 'C' || c === 'N' ? ' ctx" title="' + CTXT : c === 'X' ? '" title="' + DERT : '') + '">' + SRC[c] + '</span>' : ''; }
+    function slab(c) { return SRC[c] ? ' <span class="gsrc">' + SRC[c] + '</span>' : ''; }
     var prs = M[1].indexOf(':') >= 0 ? M[1].replace(/^[^:]+: ?/, '') : '', pl = posName.toLowerCase() + (prs && prs.toLowerCase() !== posName.toLowerCase() ? ': ' + prs : '');
     var h = '<div class="sum"><div class="srow"><span class="slem" lang="grc">' + esc(lemma) + '</span><span class="tr">' + esc(L[3]) + '</span></div>' +
       (L[1] ? '<div class="sdef">' + esc(L[1]) + slab(src) + '</div>' : '') + (xrefs(L, true) ? '<div class="sxref small">See also ' + xrefs(L, true) + '</div>' : '') + '<div class="scx" id="scx" hidden></div>' +
@@ -826,8 +826,8 @@
     /* Latin pass v2 fill: meaning from context / name in its KJV spelling / quæ; 'l' rows use the dictionary meaning below */
     function fillLine(f) {
       if (!f || f[0] === 'l') return '';
-      if (f[0] === 'n') return '<div class="sdef">Name: <b>' + esc(f[2]) + '</b> <span class="gsrc" title="Spelled as the King James Version prints it in this verse">KJV spelling</span></div>';
-      return '<div class="sdef">' + esc(f[2]) + ' <span class="gsrc ctx" title="Chosen to fit this verse (matched with the Douay-Rheims English and checked against Lewis &amp; Short and Whitaker’s Words); not a dictionary entry">meaning from context</span></div>';
+      if (f[0] === 'n') return '<div class="sdef">Name: <b>' + esc(f[2]) + '</b></div>';
+      return '<div class="sdef">' + esc(f[2]) + '</div>';
     }
     function fillSrc(f) {
       if (!f) return '';
@@ -857,7 +857,7 @@
         var lem = (fx && fx[1]) || X[0], mean = ls && ls[1], own = fx && fx[0] !== 'l';
         open('<div class="sum lat"><div class="srow"><span class="slem" lang="la">' + esc(lem) + '</span>' + (ls ? '<span class="tr" lang="la">' + esc(ls[0]) + '</span>' : '') + '</div>' +
           (own ? fillLine(fx)
-            : mean ? '<div class="sdef">' + esc(mean) + ' <span class="gsrc">' + (ls[2] === 1 ? 'hand-checked' : ls[2] === 2 ? 'Whitaker’s Words' : 'Lewis &amp; Short') + '</span></div>'
+            : mean ? '<div class="sdef">' + esc(mean) + (ls[2] === 2 ? ' <span class="gsrc">Whitaker’s Words</span>' : ls[2] === 0 ? ' <span class="gsrc">Lewis &amp; Short</span>' : '') + '</div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
           '<div class="tabs" id="lmtabs" hidden></div>' +
@@ -1117,7 +1117,7 @@
         box.innerHTML = ''; box.hidden = true; return;
       }
       var w = tn.nodeValue.slice(o[0], o[1]);
-      box.innerHTML = '<span class="bwl">Brenton</span> <span class="bww">“' + esc(w) + '”</span> <span class="bwtag" title="Brenton’s translation is not word-aligned; this match was made automatically and is usually, but not always, right. Words with no confident match are left blank.">likely match · automatic</span>';
+      box.innerHTML = '<span class="bwl">Brenton</span> <span class="bww">“' + esc(w) + '”</span>';
       box.hidden = false;
       var m = document.createElement('mark'); m.className = 'bw'; var mid = tn.splitText(o[0]); mid.splitText(o[1] - o[0]);
       en1.replaceChild(m, mid); m.appendChild(mid);
@@ -1132,7 +1132,7 @@
     var k = cur.book + '/' + cur.ch;
     (k in CX ? Promise.resolve(CX[k]) : onceGet('data/cx/index.json').then(function (ix) { return ix && ix.indexOf(k) >= 0 ? onceGet('data/cx/' + k + '.json') : null; }).then(function (d) { CX[k] = d || null; return CX[k]; })).then(function (d) {
       var e = alive() && d && d[ref] && d[ref][wi], box = $('#scx'); if (!e || !box) return;
-      var nm = L[2] === 'Noun (name)', lab = e.c ? ' <span class="gsrc ctx" title="' + CTXT + '">' + (nm ? 'name from context' : 'meaning from context') + '</span>' : '', h = '';
+      var lab = '', h = '';
       if (e.p) h += '<div class="cxp">' + (e.p.length > 2 ? 'Three' : 'Two') + ' words run together: ' + e.p.map(function (p) {
         return p[1] && LEX[p[1]] ? '<button type="button" class="cxw" lang="grc" data-l="' + p[1] + '" data-f="' + esc(p[0]) + '" title="Open ' + esc(LEX[p[1]][0]) + '">' + esc(p[0]) + '</button>' : '<span lang="grc">' + esc(p[0]) + '</span>';
       }).join(' + ') + '</div>';
