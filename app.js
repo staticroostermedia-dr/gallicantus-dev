@@ -573,7 +573,6 @@
       '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
       '<div id="more" hidden>' +
       '<div class="tabs" id="mtabs"></div><div id="mbody" class="mbody"></div>' +
-      (alts.length ? '<div class="row" id="altRow"><span class="rl">Other meanings</span>' + alts.map(function (x) { return '<div class="alt">' + esc(x[0]) + slab(x[1]) + '</div>'; }).join('') + '</div>' : '') +
       '<div class="row" id="etyRow" hidden></div>' +
       '<div class="row" id="descRow" hidden></div>' +
       '<div class="row report"><a id="reportLink" target="_blank" rel="noopener" href="https://github.com/drakewing-eng/septuagint-study-bible/issues/new?title=' + enc('Wrong meaning: ' + lemma + ' (' + (cur.book || '') + ' ' + (cur.ch || '') + ':' + (ref || '') + ')') + '">Report a wrong meaning</a></div>' +
@@ -803,9 +802,10 @@
     var appx = lp.length === 3 && KJVAPP[lp[0]], enc = encodeURIComponent;
     if (li != null) document.querySelectorAll('.lw[data-li="' + li + '"]').forEach(function (x) { x.classList.add('same'); });
     var tk = (showWord.tok = {});
-    function open(h) {
+    function open(h, withExp) {
       $('#panelBody').innerHTML = h;
       $('#panelBody').onclick = function (ev) {
+        if (ev.target.closest('#moreBtn')) { setExp($('#more').hidden); store('lxx-exp', $('#more').hidden ? '0' : '1'); return; }
         var lt = ev.target.closest('.ltab');
         if (lt) {
           var key = lt.dataset.lt;
@@ -822,6 +822,7 @@
         }
       };
       $('#panel').hidden = false; $('#panel').scrollTop = 0; document.body.classList.add('pop');
+      if (withExp) setExp(innerWidth >= 1000 && load('lxx-exp') === '1');
     }
     /* Latin pass v2 fill: meaning from context / name in its KJV spelling / quæ; 'l' rows use the dictionary meaning below */
     function fillLine(f) {
@@ -855,19 +856,32 @@
       return lsEntry(X[2]).then(function (ls) {
         if (showWord.tok !== tk) return;
         var lem = (fx && fx[1]) || X[0], mean = ls && ls[1], own = fx && fx[0] !== 'l';
+        var shortMean = mean ? shortLatGloss(mean) : '';
+        var senses = mean ? mean.split(';').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+        var srcName = ls ? (ls[2] === 2 ? 'Whitaker’s Words' : 'Lewis & Short') : '';
+        var hasFullDef = senses.length > 1 || (mean && shortMean && mean.length > shortMean.length + 6);
         open('<div class="sum lat"><div class="srow"><span class="slem" lang="la">' + esc(lem) + '</span>' + (ls ? '<span class="tr" lang="la">' + esc(ls[0]) + '</span>' : '') + '</div>' +
           (own ? fillLine(fx)
-            : mean ? '<div class="sdef">' + esc(mean) + (ls[2] === 2 ? ' <span class="gsrc">Whitaker’s Words</span>' : ls[2] === 0 ? ' <span class="gsrc">Lewis &amp; Short</span>' : '') + '</div>'
+            : shortMean ? '<div class="sdef">' + esc(shortMean) + (ls[2] === 2 ? ' <span class="gsrc">Whitaker’s Words</span>' : ls[2] === 0 ? ' <span class="gsrc">Lewis &amp; Short</span>' : '') + '</div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
-          '<div class="tabs" id="lmtabs" hidden></div>' +
-          '<div class="lpane" data-lt="info">' +
+          '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
+          '<div id="more" hidden>' +
+            '<div class="tabs" id="lmtabs" hidden></div>' +
+            '<div class="lpane" data-lt="defs" id="ldefsPane" hidden>' +
+              (hasFullDef ? '<ol class="senses">' + senses.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (srcName ? '<div class="src">' + esc(srcName) + '</div>' : '') : '') +
+            '</div>' +
+            '<div class="lpane" data-lt="chart" id="lchartPane" hidden></div>' +
             '<div class="row" id="letyRow" hidden></div>' +
             '<div class="row" id="ldescRow" hidden></div>' +
             '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
             '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div>' +
-          '</div>' +
-          '<div class="lpane" data-lt="chart" id="lchartPane" hidden></div></div>');
+          '</div>', true);
+        if (hasFullDef) {
+          $('#lmtabs').innerHTML = '<button type="button" class="tab ltab on" data-lt="defs">' + esc(srcName || 'Definitions') + '</button>';
+          $('#lmtabs').hidden = false;
+          $('#ldefsPane').hidden = false;
+        }
         onceGet('data/letym/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) etymRow($('#letyRow'), d && d[li]); });
         onceGet('data/ldesc/' + Math.floor(li / 500) + '.json').then(function (d) { if (showWord.tok === tk) descRow($('#ldescRow'), d && d[li]); });
         onceGet('data/lforms/' + Math.floor(li / 500) + '.json').then(function (d) {
@@ -876,11 +890,24 @@
           if (!chart) return;
           var label = (X[1] === 'VERB' || X[1] === 'AUX') ? 'Conjugation' : 'Declension';
           $('#lchartPane').innerHTML = chart;
-          $('#lmtabs').innerHTML = '<button type="button" class="tab ltab on" data-lt="info">Overview</button><button type="button" class="tab ltab tab-conj" data-lt="chart">' + label + '</button>';
+          var tabs = [];
+          if (hasFullDef) tabs.push('<button type="button" class="tab ltab on" data-lt="defs">' + esc(srcName || 'Definitions') + '</button>');
+          tabs.push('<button type="button" class="tab ltab tab-conj' + (hasFullDef ? '' : ' on') + '" data-lt="chart">' + label + '</button>');
+          $('#lmtabs').innerHTML = tabs.join('');
           $('#lmtabs').hidden = false;
+          if (!hasFullDef) $('#lchartPane').hidden = false;
         });
       });
     });
+  }
+  function shortLatGloss(mean) {
+    var first = String(mean || '').split(';')[0].trim();
+    // Collapse slash chains like "be amazed/surprised/bewildered (at)" to at most 2 concise synonyms
+    first = first.replace(/([^,;\s]+)\/([^,;\s]+)(?:\/[^,;\s]+)+/g, '$1, $2').replace(/\//g, ', ');
+    var parts = first.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+    var out = parts.slice(0, 2).join(', ');
+    if (out.length > 52) out = parts[0];
+    return out;
   }
   /* Latin conjugation / declension chart (Cactus2000-style Voice/Gender-tabbed 2-column grid from data/lforms) */
   function latinParadigm(list, curMi, curForm, lemmaPos) {
@@ -1071,9 +1098,9 @@
         if (f && f[1]) X = [f[1], X[1], X[2]];
         return lsEntry(X[2]).then(function (ls) {
           if (!alive()) return;
-          var mean = f && f[0] !== 'l' ? (f[0] === 'n' ? f[2] : f[2] + ' (from context)') : ls && ls[1];
+          var mean = f && f[0] !== 'l' ? f[2] : (ls && ls[1] ? shortLatGloss(ls[1]) : '');
           box.innerHTML = '<span class="bwl">Latin</span> <span class="law" lang="la">' + esc(t[0]) + '</span>' + (X[0] && lnorm(X[0]) !== lnorm(t[0]) ? ' <span class="sub">from <i lang="la">' + esc(X[0]) + '</i></span>' : '') +
-            (mean ? ' — ' + esc(mean) : '') + ' <span class="bwtag" title="The Vulgate word matched to this Greek word by an open statistical method (both Testaments). Only confident matches are shown; others are left out. Vulgate ' + esc(vgRef(m[0], m[1], m[2])) + '.">Vulgate · automatic match</span>';
+            (mean ? ' — ' + esc(mean) : '');
           box.hidden = false;
         });
       });
