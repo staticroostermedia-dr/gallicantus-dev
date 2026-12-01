@@ -102,8 +102,8 @@
     var pfs = +(load('lxx-pfs') || 1);
     function applyPfs() { $('#panel').style.setProperty('--pfs', pfs + 'rem'); }
     applyPfs();
-    $('#pSmaller').onclick = function () { pfs = Math.max(0.85, +(pfs - 0.1).toFixed(2)); store('lxx-pfs', pfs); applyPfs(); };
-    $('#pLarger').onclick = function () { pfs = Math.min(1.4, +(pfs + 0.1).toFixed(2)); store('lxx-pfs', pfs); applyPfs(); };
+    if ($('#pSmaller')) $('#pSmaller').onclick = function () { pfs = Math.max(0.85, +(pfs - 0.1).toFixed(2)); store('lxx-pfs', pfs); applyPfs(); };
+    if ($('#pLarger')) $('#pLarger').onclick = function () { pfs = Math.min(1.4, +(pfs + 0.1).toFixed(2)); store('lxx-pfs', pfs); applyPfs(); };
     $('#prevBtn').onclick = function () { step(-1); };
     $('#nextBtn').onclick = function () { step(1); };
     $('#searchBtn').onclick = function () { location.hash = '#/search'; };
@@ -575,7 +575,7 @@
       '<div class="tabs" id="mtabs"></div><div id="mbody" class="mbody"></div>' +
       '<div class="row" id="etyRow" hidden></div>' +
       '<div class="row" id="descRow" hidden></div>' +
-      '<div class="links"><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lemma) + '">Logeion</a><a target="_blank" rel="noopener" href="' + lsjUrl + '">LSJ</a>' +
+      '<div class="links"><a target="_blank" rel="noopener" href="' + lsjUrl + '">Perseus</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lemma) + '">Logeion</a>' +
       (st ? '<a target="_blank" rel="noopener" href="https://www.blueletterbible.org/lexicon/' + st.toLowerCase() + '/kjv/tr/0-1/">' + esc(st) + '</a>' : '') +
       '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lemma) + '#Ancient_Greek">Wiktionary</a></div></div>';
     $('#panelBody').innerHTML = h;
@@ -610,7 +610,7 @@
       var t = TABS[i]; if (!t) return;
       $('#mbody').innerHTML = t.html != null
         ? t.html
-        : '<ol class="senses">' + t.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (t.extra || '') + '<div class="src">' + t.src + '</div>';
+        : '<ol class="senses">' + t.s.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (t.extra || '');
       if (t.key !== 'forms') store('lxx-tab', t.key);
     }
     Promise.all([bucket('dict', lid), bucket('lsj', lid), bucket('forms', lid)]).then(function (r) {
@@ -863,18 +863,20 @@
             : shortMean ? '<div class="sdef">' + esc(shortMean) + '</div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
+          '<div class="sla" id="sgk" hidden></div>' +
           '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
           '<div id="more" hidden>' +
             '<div class="tabs" id="lmtabs" hidden></div>' +
             '<div class="lpane" data-lt="defs" id="ldefsPane" hidden>' +
-              (hasFullDef ? '<ol class="senses">' + senses.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' + (srcName ? '<div class="src">' + esc(srcName) + '</div>' : '') : '') +
+              (hasFullDef ? '<ol class="senses">' + senses.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol>' : '') +
             '</div>' +
             '<div class="lpane" data-lt="chart" id="lchartPane" hidden></div>' +
             '<div class="row" id="letyRow" hidden></div>' +
             '<div class="row" id="ldescRow" hidden></div>' +
-            '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Lewis &amp; Short (Perseus)</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
+            '<div class="links"><a target="_blank" rel="noopener" href="https://www.perseus.tufts.edu/hopper/morph?la=la&amp;l=' + enc(form) + '">Perseus</a><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lem) + '">Logeion</a>' +
             '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lem) + '#Latin">Wiktionary</a></div>' +
           '</div>', true);
+        if (lp.length === 3) greekLine(lp[0], lp[1], lp[2], +w.dataset.i, tk);
         if (hasFullDef) {
           $('#lmtabs').innerHTML = '<button type="button" class="tab ltab on" data-lt="defs">' + esc(srcName || 'Definitions') + '</button>';
           $('#lmtabs').hidden = false;
@@ -1082,6 +1084,31 @@
       var out = refs.slice(0, 3).map(function (x) { return '<a class="also" href="#/' + x[3] + '/L' + x[4].join('_') + '?llex=' + li + '">' + esc(vgRef(x[4][0], x[4][1], x[4][2])) + '</a>'; });
       if (!out.length) return;
       box.innerHTML = '<span class="rl">Also in</span> <span class="rv">' + out.join(' · ') + '</span>'; box.hidden = false;
+    });
+  }
+  /* Latin card: the Greek word matched to the tapped Latin word (reverse lookup in data/vp) */
+  function greekLine(vb, vc, vv, ti, tk) {
+    var b = BYID[cur.book], box = $('#sgk'); if (!b || !box || b.latinOnly || NOPOP[b.id]) return;
+    onceGet('data/vp/' + cur.book + '/' + cur.ch + '.json').then(function (vp) {
+      if (showWord.tok !== tk || !vp) return null;
+      var ref = null, wi = null;
+      Object.keys(vp).some(function (r) {
+        var m = vp[r];
+        if (!m || m[0] !== vb || String(m[1]) !== String(vc) || String(m[2]) !== String(vv) || !m[3]) return false;
+        return Object.keys(m[3]).some(function (k) { if (m[3][k] === ti) { ref = r; wi = +k; return true; } return false; });
+      });
+      if (ref == null || wi == null) return null;
+      return Promise.all([onceGet('data/' + cur.book + '/' + cur.ch + '.json'), LEX ? Promise.resolve(LEX) : get('data/lexicon.json').then(function (l) { return (LEX = l); })]).then(function (r) {
+        if (showWord.tok !== tk) return;
+        var row = (r[0] || []).filter(function (x) { return String(x[0]) === String(ref); })[0];
+        var tok = row && row[1] && row[1][wi]; if (!tok) return;
+        var L = LEX && LEX[tok[1]]; if (!L) return;
+        var lem = (L[0] || '').replace(/\s*\(\d+\)$/, '');
+        box.innerHTML = '<span class="bwl">Greek</span> <span class="law" lang="grc">' + esc(tok[0]) + '</span>' +
+          (lem && norm(lem) !== norm(tok[0]) ? ' <span class="sub">from <i lang="grc">' + esc(lem) + '</i></span>' : '') +
+          (L[1] ? ' — ' + esc(L[1]) : '');
+        box.hidden = false;
+      });
     });
   }
   /* Greek card: the Vulgate word matched to the tapped Greek word — shown only for a confident, checked match (data/vp, build_latin.py ALIGN_T) */
