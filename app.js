@@ -567,15 +567,14 @@
     function slab(c) { return SRC[c] ? ' <span class="gsrc">' + SRC[c] + '</span>' : ''; }
     var prs = M[1].indexOf(':') >= 0 ? M[1].replace(/^[^:]+: ?/, '') : '', pl = posName.toLowerCase() + (prs && prs.toLowerCase() !== posName.toLowerCase() ? ': ' + prs : '');
     var h = '<div class="sum"><div class="srow"><span class="slem" lang="grc">' + esc(lemma) + '</span><span class="tr">' + esc(L[3]) + '</span></div>' +
-      (L[1] ? '<div class="sdef">' + esc(L[1]) + slab(src) + '</div>' : '') + (xrefs(L, true) ? '<div class="sxref small">See also ' + xrefs(L, true) + '</div>' : '') + '<div class="scx" id="scx" hidden></div>' +
+      (L[1] ? '<div class="sdef">' + esc(L[1]) + '</div>' : '') + (xrefs(L, true) ? '<div class="sxref small">See also ' + xrefs(L, true) + '</div>' : '') + '<div class="scx" id="scx" hidden></div>' +
       '<div class="sparse"><span lang="grc" class="sform">' + esc(form) + '</span> ' + esc(pl) + '</div>' +
-      '<div class="sbw" id="sbw" hidden></div><div class="sla" id="sla" hidden></div><div class="slx" id="slx" hidden></div>' +
+      '<div class="sla" id="sla" hidden></div><div class="slx" id="slx" hidden></div>' +
       '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
       '<div id="more" hidden>' +
       '<div class="tabs" id="mtabs"></div><div id="mbody" class="mbody"></div>' +
       '<div class="row" id="etyRow" hidden></div>' +
       '<div class="row" id="descRow" hidden></div>' +
-      '<div class="row report"><a id="reportLink" target="_blank" rel="noopener" href="https://github.com/drakewing-eng/septuagint-study-bible/issues/new?title=' + enc('Wrong meaning: ' + lemma + ' (' + (cur.book || '') + ' ' + (cur.ch || '') + ':' + (ref || '') + ')') + '">Report a wrong meaning</a></div>' +
       '<div class="links"><a target="_blank" rel="noopener" href="https://logeion.uchicago.edu/' + enc(lemma) + '">Logeion</a><a target="_blank" rel="noopener" href="' + lsjUrl + '">LSJ</a>' +
       (st ? '<a target="_blank" rel="noopener" href="https://www.blueletterbible.org/lexicon/' + st.toLowerCase() + '/kjv/tr/0-1/">' + esc(st) + '</a>' : '') +
       '<a target="_blank" rel="noopener" href="https://en.wiktionary.org/wiki/' + enc(lemma) + '#Ancient_Greek">Wiktionary</a></div></div>';
@@ -605,7 +604,6 @@
     var token = (showWord.tok = {}); function alive() { return showWord.tok === token; }
     lxxLine(ref, alive);
     if (!part) cxLine(ref, wi, L, alive);
-    brentonWord(ref, wi, mi, L[1], alive);
     var TABS = [];
     function showTab(i) {
       document.querySelectorAll('#mtabs .tab').forEach(function (x, j) { x.classList.toggle('on', i === j); });
@@ -862,7 +860,7 @@
         var hasFullDef = senses.length > 1 || (mean && shortMean && mean.length > shortMean.length + 6);
         open('<div class="sum lat"><div class="srow"><span class="slem" lang="la">' + esc(lem) + '</span>' + (ls ? '<span class="tr" lang="la">' + esc(ls[0]) + '</span>' : '') + '</div>' +
           (own ? fillLine(fx)
-            : shortMean ? '<div class="sdef">' + esc(shortMean) + (ls[2] === 2 ? ' <span class="gsrc">Whitaker’s Words</span>' : ls[2] === 0 ? ' <span class="gsrc">Lewis &amp; Short</span>' : '') + '</div>'
+            : shortMean ? '<div class="sdef">' + esc(shortMean) + '</div>'
             : X[1] === 'PROPN' ? '<div class="sdef sub">Name.</div>' : '<div class="sdef sub">No short meaning shown yet.</div>') +
           '<div class="sparse"><span lang="la" class="sform">' + esc(form) + '</span> ' + esc(latParse(LATMORPH[mi])) + '</div>' +
           '<button class="more" id="moreBtn" aria-expanded="false">More ▾</button></div>' +
